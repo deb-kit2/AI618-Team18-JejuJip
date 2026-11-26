@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Interactive Video Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B8D94'/%3E%3Cpath d='M8 21.5c3-1 4.5-9 8-9s4 6 8 5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/studio.css">
+</head>
+<body>
+<div class="app" id="app" data-mode="motion">
+  <header class="topbar">
+    <div class="brand">
+      <button class="brand-btn" id="openProjects" title="Switch or create project">
+        <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M8 21.5c3-1 4.5-9 8-9s4 6 8 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="8" cy="21.5" r="2.2" fill="#fff"/>
+          <path d="M23.5 13l2.5 2.5-2.5 2.5-2.5-2.5z" fill="#fff"/>
+        </svg>
+        <span class="brand-txt">
+          <b>Interactive Video <span data-ic="folder" data-s="13"></span></b>
+          <span id="projName">Loading project…</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="modes" role="tablist" aria-label="Pipeline mode">
+      <button class="mode-tab" role="tab" id="tab-motion" data-mode="motion" aria-selected="true">
+        <span class="mode-ico" data-ic="motionMode" data-s="22"></span>
+        <span class="mode-txt"><span class="mode-name">Motion</span><span class="mode-sub"><b><i>A</i></b>Motion graphics → V2V</span></span>
+      </button>
+      <button class="mode-tab" role="tab" id="tab-keyframes" data-mode="keyframes" aria-selected="false">
+        <span class="mode-ico" data-ic="keyMode" data-s="22"></span>
+        <span class="mode-txt"><span class="mode-name">Keyframes</span><span class="mode-sub"><b><i>B</i></b>Keyframe images → I2V</span></span>
+      </button>
+    </div>
+
+    <div class="actions">
+      <span class="save" id="save" data-state="saved"><span class="save-ic" data-ic="check" data-s="15"></span><span id="saveTxt">Saved</span></span>
+      <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-ic="undo"></button>
+      <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (Shift Ctrl/⌘ Z)" data-ic="redo"></button>
+      <button class="icon-btn" id="openProviders" aria-label="Model providers" title="AI Model Providers" data-ic="settings"></button>
+      <button class="btn btn-primary" id="approve">
+        <span id="approveTxt">Approve &amp; Render</span>
+        <span class="edits-chip" id="editsChip" hidden></span>
+        <span data-ic="arrowR" data-s="16"></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Pipeline steps">
+    <button class="step" data-step="edit"><span class="num">1</span>Edit</button>
+    <span class="step-sep" data-ic="chevR" data-s="16"></span>
+    <button class="step" data-step="preview"><span class="num">2</span>Preview</button>
+    <span class="step-sep" data-ic="chevR" data-s="16"></span>
+    <button class="step" data-step="render"><span class="num">3</span>Render</button>
+  </nav>
+
+  <main class="workspace">
+    <nav class="rail card" aria-label="Panels">
+      <button class="rail-btn" data-rail="media"><span data-ic="media" data-s="20"></span>Media</button>
+      <button class="rail-btn is-on" data-rail="main"><span id="railMainIc"></span><span id="railMainTxt">Layers</span></button>
+      <button class="rail-btn" data-rail="elements"><span data-ic="elements" data-s="20"></span>Elements</button>
+      <button class="rail-btn" data-rail="text"><span data-ic="text" data-s="20"></span>Text</button>
+      <button class="rail-btn" data-rail="audio"><span data-ic="audio" data-s="20"></span>Audio</button>
+    </nav>
+
+    <aside class="card left" aria-label="Sources">
+      <div class="panel-head">
+        <div class="tabs" role="tablist">
+          <button class="tab is-on" data-ltab="main" role="tab"><span id="ltabMain">Layers</span> <span class="tab-n mono" id="leftCount">0</span></button>
+          <button class="tab" data-ltab="assets" role="tab">Assets</button>
+        </div>
+        <button class="icon-btn sm" id="leftAdd" aria-label="Add layer" title="Add layer" data-ic="plus"></button>
+      </div>
+      <div class="list" id="leftList"></div>
+    </aside>
+
+    <section class="card editor" aria-label="Editor">
+      <div class="ed-head">
+        <h2 id="edTitle">Motion editor</h2>
+        <span class="pill" id="edPill"></span>
+        <span class="pill code" id="rendererPill" hidden></span>
+        <div class="seg" id="toolSeg" role="radiogroup" aria-label="Tool"></div>
+        <div class="ed-right">
+          <label class="switch-row" id="splitRow" for="split" title="Show the last render next to the editable source">Compare<input type="checkbox" id="split" class="switch"></label>
+          <button class="btn btn-ghost sm" id="exportClipBtn" title="Export editable motion preview as MP4"><span data-ic="download" data-s="14"></span>Export clip</button>
+          <button class="btn btn-ghost sm" id="rebuildXfadeBtn" hidden title="Rebuild timed crossfade video from current keyframes & anchors"><span data-ic="refresh" data-s="14"></span>Rebuild draft</button>
+          <button class="btn btn-ghost sm" id="backEdit" hidden><span data-ic="chevL" data-s="15"></span>Back to edit</button>
+          <button class="btn btn-ghost sm" id="renderAgain" hidden><span data-ic="refresh" data-s="15"></span>Render again</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="stage-inner">
+          <!-- Mode A live interactive canvas + code sandbox -->
+          <figure class="pane" data-view="a-mg" data-aspect="0.5625">
+            <div class="frame" id="aStageFrame">
+              <canvas id="aCanvas" width="504" height="896"></canvas>
+              <iframe id="aSandbox" sandbox="allow-scripts" title="Parameterized Code Motion Scene" hidden></iframe>
+              <div class="overlay" id="aOverlay"></div>
+            </div>
+            <figcaption id="aMgCap">Motion graphic <span class="cap-sub" id="aMgSub">live preview</span></figcaption>
+          </figure>
+
+          <!-- Mode A last V2V render -->
+          <figure class="pane" data-view="a-out" data-aspect="0.5625">
+            <div class="frame">
+              <video id="vAout" muted playsinline preload="auto" data-sync></video>
+              <div class="ov-note" id="aOutEmpty" hidden>No V2V render yet — click Approve &amp; Render</div>
+            </div>
+            <figcaption>Last render <span class="cap-sub">V2V</span><span class="badge" data-stale></span></figcaption>
+          </figure>
+
+          <!-- Mode B selected keyframe editor -->
+          <figure class="pane" data-view="b-kf" data-aspect="1.7778">
+            <div class="frame" id="bFrame">
+              <img id="bImg" alt="Selected keyframe">
+              <div class="overlay" id="bOverlay"></div>
+            </div>
+            <figcaption id="bCap"></figcaption>
+          </figure>
+
+          <!-- Mode B last I2V render -->
+          <figure class="pane" data-view="b-out" data-aspect="1.7778">
+            <div class="frame">
+              <video id="vBout" muted playsinline preload="auto" data-sync></video>
+              <div class="ov-note" id="bOutEmpty" hidden>No I2V render yet — click Approve &amp; Render</div>
+            </div>
+            <figcaption><span id="bOutCap">Last render</span> <span class="cap-sub">I2V</span><span class="badge" data-stale></span></figcaption>
+          </figure>
+
+          <!-- Mode B sequence preview -->
+          <figure class="pane" data-view="b-prev" data-aspect="1.7778">
+            <div class="frame">
+              <video id="vBprev" muted playsinline preload="auto" data-sync></video>
+              <div class="ov-note" id="bPrevEmpty" hidden>Click Rebuild draft to generate timed crossfade</div>
+            </div>
+            <figcaption id="bPrevCap"></figcaption>
+          </figure>
+
+          <!-- Shared Render output pane -->
+          <figure class="pane" data-view="render" data-aspect="0.5625">
+            <div class="frame render-frame">
+              <video id="vRender" muted playsinline preload="auto" data-sync></video>
+              <canvas id="noise" width="27" height="48" hidden></canvas>
+              <div class="hud" id="hud" hidden>
+                <div class="hud-top"><span id="hudPhase">Encoding</span><span class="mono" id="hudPct">0%</span></div>
+                <div class="hud-bar"><i id="hudBar"></i></div>
+                <div class="hud-sub" id="hudSub"></div>
+              </div>
+            </div>
+            <figcaption id="renderCap"></figcaption>
+            <div class="export-row" id="renderExportRow" hidden>
+              <a class="btn btn-ghost xs" id="dlMp4" download><span data-ic="download" data-s="13"></span>Download MP4</a>
+              <a class="btn btn-ghost xs" id="dlGif" download hidden><span data-ic="download" data-s="13"></span>Download GIF</a>
+            </div>
+          </figure>
+        </div>
+      </div>
+
+      <!-- AI Agent Bar (Mode A: compose/edit scene or code; Mode B: generate new storyboard) -->
+      <form class="agent-bar" id="agentForm">
+        <span class="agent-ic" data-ic="wand" data-s="16"></span>
+        <select id="agentAction" aria-label="Agent action">
+          <option value="edit">Edit motion</option>
+          <option value="compose">Compose scene</option>
+          <option value="to_code">Convert to code</option>
+        </select>
+        <input id="agentInput" type="text" placeholder="Describe a motion edit, e.g. 'Add a bouncing orange sun' or 'Make bottle faster'" autocomplete="off">
+        <button class="btn btn-primary sm" type="submit" id="agentSubmit">Apply</button>
+        <button class="btn btn-ghost sm" type="button" id="openCodeBtn" title="Inspect or edit JavaScript code scene"><span data-ic="code" data-s="14"></span>Code</button>
+      </form>
+    </section>
+
+    <aside class="inspector" aria-label="Inspector">
+      <section class="card insp">
+        <!-- Mode A: motion properties -->
+        <div class="insp-body" data-for="motion">
+          <div class="insp-head">
+            <h3>Motion properties</h3>
+            <span class="layer-chip" id="aSelChip"><i></i><span></span></span>
+            <button class="icon-btn xs danger" id="aDelLayer" title="Delete selected layer" aria-label="Delete layer" data-ic="trash" data-s="15"></button>
+          </div>
+          <div class="two">
+            <label class="mini"><span>X</span><input id="aPosX" class="mono" type="number" step="0.5" aria-label="Centre X"><em>%</em></label>
+            <label class="mini"><span>Y</span><input id="aPosY" class="mono" type="number" step="0.5" aria-label="Centre Y"><em>%</em></label>
+          </div>
+          <div class="field">
+            <span class="f-lbl">Motion preset</span>
+            <div class="preset-chips" id="aPresets">
+              <button type="button" class="pchip" data-preset="none">None</button>
+              <button type="button" class="pchip" data-preset="bounce">Bounce</button>
+              <button type="button" class="pchip" data-preset="walk">Walk</button>
+              <button type="button" class="pchip" data-preset="spin">Spin</button>
+              <button type="button" class="pchip" data-preset="orbit">Orbit</button>
+              <button type="button" class="pchip" data-preset="float">Float</button>
+              <button type="button" class="pchip" data-preset="pulse">Pulse</button>
+            </div>
+          </div>
+          <div class="srow"><label for="aStretch">Stretch</label><input type="range" id="aStretch" min="0.5" max="2" step="0.05"><output class="val mono" id="aStretchO" for="aStretch"></output></div>
+          <div class="srow"><label for="aOrbit">Orbit</label><input type="range" id="aOrbit" min="0" max="90" step="1"><output class="val mono" id="aOrbitO" for="aOrbit"></output></div>
+          <div class="srow"><label for="aSpeed">Speed</label><input type="range" id="aSpeed" min="0.5" max="2" step="0.05"><output class="val mono" id="aSpeedO" for="aSpeed"></output></div>
+          <div class="field">
+            <div class="f-top">
+              <label for="aEasing">Easing <span class="help" title="Drag the two handles to shape the timing curve. Timing-view dots follow it." data-ic="help" data-s="14"></span></label>
+              <select id="aEasing" class="sel">
+                <option value="linear">Linear</option>
+                <option value="in">Ease in</option>
+                <option value="out">Ease out</option>
+                <option value="inout">Ease in-out</option>
+                <option value="cubic">Cubic Bezier</option>
+              </select>
+            </div>
+            <div class="curve"><svg id="aCurve" viewBox="0 0 240 108" aria-label="Easing curve editor"></svg></div>
+            <p class="hint mono" id="aBezTxt"></p>
+          </div>
+
+          <div class="field" id="aStyleWrap">
+            <span class="f-lbl">Layer style</span>
+            <div class="color-row">
+              <input type="color" id="aFillColor" aria-label="Layer color">
+              <select id="aShapeSel" class="sel" style="flex:1">
+                <option value="circle">Circle</option>
+                <option value="rounded">Rounded box</option>
+                <option value="rect">Rectangle</option>
+                <option value="star">Star</option>
+                <option value="triangle">Triangle</option>
+                <option value="ring">Ring</option>
+                <option value="arrow">Arrow</option>
+                <option value="drop">Liquid drop</option>
+                <option value="bottle">Bottle</option>
+                <option value="ribbon">Ribbon</option>
+                <option value="blob">Organic blob</option>
+              </select>
+            </div>
+            <div class="color-row" id="aTextWrap" hidden>
+              <input type="text" id="aTextVal" placeholder="Layer text content" aria-label="Layer text">
+            </div>
+          </div>
+
+          <div class="switch-line"><span>Loop layer motion</span><input type="checkbox" class="switch" id="aLayerLoop" aria-label="Loop layer motion"></div>
+          <div class="switch-line"><span>Live render card</span><input type="checkbox" class="switch" id="aLive" aria-label="Live render card"></div>
+
+          <details class="more" id="aMore">
+            <summary>V2V render settings</summary>
+            <div class="more-body">
+              <div class="field">
+                <div class="f-top"><label for="aRenderer">Scene engine</label>
+                  <select id="aRenderer" class="sel">
+                    <option value="canvas2d">2D Canvas Composer</option>
+                    <option value="code_sandbox">Code Sandbox (JS)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <div class="f-top"><label for="aStruct">Structure strength</label><output class="val mono" id="aStructO"></output></div>
+                <input type="range" id="aStruct" min="0" max="1" step="0.05">
+              </div>
+              <div class="field">
+                <label for="aPrompt">Style prompt</label>
+                <div class="ta-wrap"><textarea id="aPrompt" rows="3" maxlength="200"></textarea><span class="counter mono" id="aPromptN"></span></div>
+              </div>
+              <div class="field">
+                <label for="aSeed">Seed</label>
+                <div class="num-step"><input id="aSeed" type="number" class="mono"><button type="button" class="btn sm" id="aSeedRnd" style="height:100%;border-left:1px solid var(--line);border-radius:0">Shuffle</button></div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Mode B: keyframe properties -->
+        <div class="insp-body" data-for="keyframes" hidden>
+          <div class="insp-head">
+            <h3>Keyframe properties</h3>
+            <button class="icon-btn sm" id="bPrevF" aria-label="Previous keyframe" data-ic="chevL" data-s="16"></button>
+            <button class="icon-btn sm" id="bNextF" aria-label="Next keyframe" data-ic="chevR" data-s="16"></button>
+            <button class="icon-btn sm danger" id="bDelF" aria-label="Delete keyframe" title="Delete keyframe" data-ic="trash" data-s="15"></button>
+          </div>
+          <div class="kf-sum">
+            <img id="bSumImg" alt="">
+            <div>
+              <b id="bSumName"></b>
+              <span class="mono" id="bSumIdx"></span>
+              <span class="chip" id="bSumChap"><i></i><span></span></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bTime">Time anchor</label>
+            <div class="num-step">
+              <input id="bTime" type="number" step="0.005" class="mono"><span class="unit">s</span>
+              <div class="stepbtns">
+                <button type="button" id="bTUp" aria-label="Later by 10 ms"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 6.5 5 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                <button type="button" id="bTDn" aria-label="Earlier by 10 ms"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+              </div>
+            </div>
+            <p class="hint" id="bTimeHint"></p>
+          </div>
+          <div class="field">
+            <label for="bPrompt">Scene prompt</label>
+            <div class="ta-wrap"><textarea id="bPrompt" rows="3" maxlength="200"></textarea><span class="counter mono" id="bPromptN"></span></div>
+          </div>
+          <div class="switch-line">
+            <span style="display:inline-flex;gap:5px;align-items:center">Keep character identity <span class="help" title="Condition this frame on neighboring keyframes so faces and clothes stay consistent." data-ic="help" data-s="14"></span></span>
+            <input type="checkbox" class="switch" id="bKeep" aria-label="Keep character identity">
+          </div>
+          <div class="field" id="bNotesWrap">
+            <span class="f-lbl">Changes on this frame</span>
+            <div class="notes" id="bNotes"></div>
+          </div>
+          <button type="button" class="btn btn-primary block" id="bUpdate">Update selected frame</button>
+        </div>
+      </section>
+
+      <section class="card insp-sub">
+        <div class="sub-body" data-for="motion">
+          <div class="insp-head"><h3>Render preview</h3><span class="badge" data-stale></span></div>
+          <div class="card-row">
+            <div class="mini-player" id="aMiniWrap">
+              <video id="vAcard" muted playsinline preload="auto"></video>
+              <div class="mp-note" id="aCardNote" hidden></div>
+            </div>
+            <div class="card-info">
+              <span class="mono" id="aCardTag"></span>
+              <p class="hint" id="aCardHint"></p>
+            </div>
+          </div>
+        </div>
+        <div class="sub-body" data-for="keyframes" hidden>
+          <div class="insp-head"><h3>Transition preview</h3></div>
+          <div class="trans" id="bTrans">
+            <figure><img id="bTPrev" alt=""><figcaption id="bTPrevN"></figcaption></figure>
+            <figure class="cur"><img id="bTCur" alt=""><figcaption id="bTCurN"></figcaption></figure>
+            <figure><img id="bTNext" alt=""><figcaption id="bTNextN"></figcaption></figure>
+            <video id="vBtrans" muted playsinline preload="auto" hidden></video>
+          </div>
+          <p class="hint mono" id="bTransDur" style="text-align:center"></p>
+          <button type="button" class="btn btn-ghost block" id="bPlayTrans"><span id="bPlayTransIc"></span><span id="bPlayTransTxt">Play transition</span></button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="card timeline" aria-label="Timeline">
+    <div class="tl-head">
+      <button class="play-btn" id="play" aria-label="Play"></button>
+      <span class="tl-label" id="tlLabel">Replay motion</span>
+      <span class="tc mono"><b id="tcNow">00:00.00</b> / <span id="tcDur">00:10.00</span></span>
+      <div class="tl-tools">
+        <button class="icon-btn sm is-on" id="loopBtn" aria-pressed="true" aria-label="Loop playback" title="Loop playback" data-ic="loop" data-s="16"></button>
+        <select id="rateSel" class="sel sm" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        <button class="icon-btn sm" id="zoomOut" aria-label="Zoom out" data-ic="zoomOut" data-s="16"></button>
+        <input type="range" id="zoom" min="1" max="4" step="0.1" aria-label="Timeline zoom">
+        <button class="icon-btn sm" id="zoomIn" aria-label="Zoom in" data-ic="zoomIn" data-s="16"></button>
+        <button class="btn btn-ghost sm" id="fitBtn">Fit</button>
+      </div>
+    </div>
+    <div class="tl-scroll" id="tlScroll"><div class="tl-grid" id="tlGrid"></div></div>
+  </section>
+</div>
+
+<div class="modal-bg" id="modalBg" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="hiddenUpload" hidden>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
