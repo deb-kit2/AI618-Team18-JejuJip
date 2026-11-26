@@ -10,9 +10,11 @@ import {
   chapterAt,
   commitEdit,
   curFrame,
+  emitStudyEvent,
   esc,
   fmtTC,
   isA,
+  isBaseline,
   loadProjectIntoStore,
   M,
   notify,
@@ -41,6 +43,7 @@ import { buildBOverlay, showFrameImage, updateBOverlay } from './modeB/overlay.j
 import { openCodeEditorModal, openGenerateStoryboardModal, openProjectsModal, openProvidersModal } from './modals.js';
 import { pause, play, seek, startLoop, syncVideos } from './playback.js';
 import { drawRenderNoiseTick, exportEditableMotionClip, startApprovedRender, updateRenderPane } from './renderView.js';
+import { applyStudyConditionUI, initStudyMode, openStudyModal, renderStudyTargetOverlay } from './study.js';
 import { bindTimelineEvents, buildTimeline } from './timeline.js';
 
 const TOOLS = {
@@ -297,6 +300,7 @@ function applyView() {
 
   $$('.mode-tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.mode === store.mode));
   $('#app').dataset.mode = store.mode;
+  $('#app').dataset.step = st;
   $('#projName').textContent = store.project.name;
   $('#railMainIc').innerHTML = ic(a ? 'layers' : 'storyboard', 20);
   $('#railMainTxt').textContent = a ? 'Layers' : 'Storyboard';
@@ -381,10 +385,12 @@ function applyView() {
   setRange($('#zoom'), m.zoom);
 
   updateRenderPane();
+  applyStudyConditionUI();
   refreshMeta();
   requestAnimationFrame(() => {
     layoutStage();
     seek(m.t);
+    renderStudyTargetOverlay();
   });
 }
 
@@ -489,6 +495,7 @@ function bindAll() {
   $$('.mode-tab').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
   $$('.step').forEach((b) => b.addEventListener('click', () => setStep(b.dataset.step)));
   $('#openProjects').addEventListener('click', openProjectsModal);
+  $('#openStudy').addEventListener('click', () => openStudyModal('setup'));
   $('#openProviders').addEventListener('click', openProvidersModal);
   $('#openCodeBtn').addEventListener('click', openCodeEditorModal);
   $('#approve').addEventListener('click', startApprovedRender);
@@ -542,6 +549,10 @@ function bindAll() {
   );
 
   $('#leftAdd').addEventListener('click', () => {
+    if (isBaseline()) {
+      toast('Direct editing is locked in Baseline condition — use the AI prompt bar.');
+      return;
+    }
     if (isA()) addComposedLayer(SHAPE_PALETTE[0]);
     else insertInBetween(seek);
   });
@@ -621,6 +632,10 @@ function bindAll() {
       if (!L) return;
       const act = e.target.closest('[data-act]');
       if (act) {
+        if (isBaseline()) {
+          toast('Direct layer controls are locked in Baseline condition — use the AI prompt bar.');
+          return;
+        }
         beginEdit();
         if (act.dataset.act === 'vis') L.visible = !L.visible;
         else L.locked = !L.locked;
@@ -695,7 +710,14 @@ function bindAll() {
           store.ui.motion.sel = store.project.motion.layers[0]?.id || null;
         }
         resetSandboxCache();
-        commitEdit();
+        commitEdit({ source: 'agent' });
+        emitStudyEvent('agent_prompt', {
+          mode: 'motion',
+          action,
+          prompt_len: prompt.length,
+          latency_ms: res.latency_ms,
+          provider: res.provider,
+        });
         $('#agentInput').value = '';
         renderModeAll();
         toast(`${res.summary} (${res.latency_ms} ms)`);
@@ -706,7 +728,13 @@ function bindAll() {
         store.project.keyframes = sb;
         store.ui.keyframes.sel = 0;
         store.ui.keyframes.t = sb.frames[0]?.t || 0;
-        commitEdit();
+        commitEdit({ source: 'agent' });
+        emitStudyEvent('agent_prompt', {
+          mode: 'keyframes',
+          action: 'generate_storyboard',
+          prompt_len: prompt.length,
+          frames: sb.frames.length,
+        });
         $('#agentInput').value = '';
         renderModeAll();
         toast(`Generated ${sb.frames.length}-keyframe storyboard`);
@@ -788,6 +816,7 @@ async function boot() {
   $$('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic, +el.dataset.s || 18)));
   $('#play').innerHTML = ic('play', 18);
   bindAll();
+  initStudyMode();
 
   try {
     const list = await api.listProjects();

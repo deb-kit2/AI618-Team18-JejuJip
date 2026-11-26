@@ -11,7 +11,7 @@ export function closeModal() {
   bg.innerHTML = '';
 }
 
-function showModal(title, bodyHTML, footHTML = '', { wide = false } = {}) {
+export function showModal(title, bodyHTML, footHTML = '', { wide = false } = {}) {
   const bg = $('#modalBg');
   bg.innerHTML = `
     <div class="modal${wide ? ' wide' : ''}" role="dialog" aria-modal="true">

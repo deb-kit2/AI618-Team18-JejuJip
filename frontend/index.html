@@ -43,6 +43,9 @@
       <span class="save" id="save" data-state="saved"><span class="save-ic" data-ic="check" data-s="15"></span><span id="saveTxt">Saved</span></span>
       <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" data-ic="undo"></button>
       <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (Shift Ctrl/⌘ Z)" data-ic="redo"></button>
+      <button class="btn btn-ghost sm study-trigger" id="openStudy" title="HCI Study Mode (A/B Baseline, T1/T2 Tasks, Telemetry & CSV)">
+        <span data-ic="flask" data-s="15"></span><span>Study</span><span class="study-dot" id="studyDot" hidden></span>
+      </button>
       <button class="icon-btn" id="openProviders" aria-label="Model providers" title="AI Model Providers" data-ic="settings"></button>
       <button class="btn btn-primary" id="approve">
         <span id="approveTxt">Approve &amp; Render</span>
@@ -51,6 +54,25 @@
       </button>
     </div>
   </header>
+
+  <section class="study-banner" id="studyBanner" hidden aria-label="Active HCI Study Trial">
+    <div class="sb-left">
+      <span class="sb-pill" id="sbCondPill"></span>
+      <b class="sb-part mono" id="sbPart"></b>
+      <span class="sb-task" id="sbTask"></span>
+    </div>
+    <div class="sb-right">
+      <label class="sb-toggle" id="sbTargetWrap" hidden>
+        <input type="checkbox" id="sbTargetToggle" checked>
+        <span>Target guide</span>
+      </label>
+      <span class="sb-stat mono" id="sbTimer">00:00</span>
+      <span class="sb-stat mono" id="sbBudget">Renders 0/3</span>
+      <button type="button" class="btn btn-ghost xs" id="sbBriefBtn">Brief</button>
+      <button type="button" class="btn btn-primary xs" id="sbFinishBtn">Finish &amp; Survey</button>
+      <button type="button" class="btn btn-ghost xs" id="sbExitBtn" title="Abort and exit study mode">Exit</button>
+    </div>
+  </section>
 
   <nav class="stepper" aria-label="Pipeline steps">
     <button class="step" data-step="edit"><span class="num">1</span>Edit</button>
@@ -103,6 +125,7 @@
               <canvas id="aCanvas" width="504" height="896"></canvas>
               <iframe id="aSandbox" sandbox="allow-scripts" title="Parameterized Code Motion Scene" hidden></iframe>
               <div class="overlay" id="aOverlay"></div>
+              <div class="study-target-layer" id="aStudyTarget" hidden></div>
             </div>
             <figcaption id="aMgCap">Motion graphic <span class="cap-sub" id="aMgSub">live preview</span></figcaption>
           </figure>
@@ -185,6 +208,9 @@
             <h3>Motion properties</h3>
             <span class="layer-chip" id="aSelChip"><i></i><span></span></span>
             <button class="icon-btn xs danger" id="aDelLayer" title="Delete selected layer" aria-label="Delete layer" data-ic="trash" data-s="15"></button>
+          </div>
+          <div class="baseline-note" id="baselineLockNotice" hidden>
+            <b>Baseline condition (Prompt-only)</b> — Direct visual editing is locked. Edit this clip via the AI Agent prompt bar below, replay to inspect, then click Approve &amp; Render.
           </div>
           <div class="two">
             <label class="mini"><span>X</span><input id="aPosX" class="mono" type="number" step="0.5" aria-label="Centre X"><em>%</em></label>

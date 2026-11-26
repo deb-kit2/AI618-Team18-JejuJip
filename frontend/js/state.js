@@ -65,7 +65,45 @@ export const store = {
     keyframes: { past: [], future: [] },
   },
   renderedHash: { motion: '', keyframes: '' },
+  study: {
+    active: false,
+    trial: null,
+    preset: null,
+    showTarget: true,
+    startedPerfMs: 0,
+  },
 };
+
+export const isBaseline = () => Boolean(store.study.active && store.study.trial?.condition === 'baseline');
+
+let _studySyncCb = null;
+export function registerStudySync(fn) {
+  _studySyncCb = fn;
+}
+
+export function studyElapsedSeconds() {
+  if (!store.study.active || !store.study.startedPerfMs) return 0;
+  return Math.max(0, (performance.now() - store.study.startedPerfMs) / 1000);
+}
+
+export function emitStudyEvent(kind, detail = {}) {
+  if (!store.study.active || !store.study.trial?.id) return;
+  const t = store.study.trial;
+  const elapsed_s = Math.round(studyElapsedSeconds() * 100) / 100;
+  if (kind === 'direct_edit') t.direct_edits = (t.direct_edits || 0) + 1;
+  else if (kind === 'agent_prompt') t.agent_prompts = (t.agent_prompts || 0) + 1;
+  else if (kind === 'undo') t.undos = (t.undos || 0) + 1;
+  else if (kind === 'redo') t.redos = (t.redos || 0) + 1;
+  else if (kind === 'preview_play') t.preview_plays = (t.preview_plays || 0) + 1;
+  else if (kind === 'render_complete') {
+    t.full_renders = (t.full_renders || 0) + 1;
+    t.total_render_latency_ms = (t.total_render_latency_ms || 0) + Number(detail.latency_ms || 0);
+  } else if (kind === 'render_failed') {
+    t.failed_renders = (t.failed_renders || 0) + 1;
+  }
+  _studySyncCb?.();
+  api.studyLogEvent(t.id, { kind, elapsed_s, detail }).catch(() => {});
+}
 
 const listeners = new Set();
 export function onStateChange(fn) {
@@ -142,7 +180,7 @@ export function beginEdit() {
   }
 }
 
-export function commitEdit({ silent = false } = {}) {
+export function commitEdit({ silent = false, source = 'direct' } = {}) {
   if (pend === null || !store.project) return;
   const now = snap();
   if (now !== pend) {
@@ -153,6 +191,7 @@ export function commitEdit({ silent = false } = {}) {
     const curH = contentHash();
     if (curH !== pendHash) {
       M().edits = curH === store.renderedHash[store.mode] ? 0 : M().edits + 1;
+      if (source === 'direct') emitStudyEvent('direct_edit', { mode: store.mode });
     }
     scheduleSave();
   }
@@ -181,6 +220,7 @@ export function undo() {
     store.ui.keyframes.sel = clamp(store.ui.keyframes.sel, 0, Math.max(0, prev.frames.length - 1));
   }
   recountEdits(-1);
+  emitStudyEvent('undo', { mode: store.mode });
   scheduleSave();
   notify('all');
   toast('Undone');
@@ -198,6 +238,7 @@ export function redo() {
     store.ui.keyframes.sel = clamp(store.ui.keyframes.sel, 0, Math.max(0, next.frames.length - 1));
   }
   recountEdits(1);
+  emitStudyEvent('redo', { mode: store.mode });
   scheduleSave();
   notify('all');
   toast('Redone');

@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import config, storage
-from backend.routers import assets, keyframes, motion, projects, providers, render
+from backend.routers import assets, keyframes, motion, projects, providers, render, study
 
 
 @asynccontextmanager
@@ -42,6 +42,7 @@ app.include_router(motion.router)
 app.include_router(keyframes.router)
 app.include_router(render.router)
 app.include_router(providers.router)
+app.include_router(study.router)
 
 
 @app.get("/api/health")

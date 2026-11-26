@@ -28,7 +28,12 @@ You can hot-swap any slot at runtime between Cloud APIs (`gemini`, `gemini_image
 - **Mode B · Keyframe Images → I2V**
   - **Editable Storyboard**: generate realistic storyboards from a brief with FLUX.2-klein-4B, upload custom keyframes, organize by chapters, and scrub/reorder frames.
   - **Direct Keyframe Controls**: `Select` subject region, `Move` subject with ghost origin & displacement vector, `Edit region` popover, scene prompt editor, `Keep character identity` multi-reference conditioning, draggable time anchors with anchor→frame connectors, and `+ Add in-between`.
-  - **Real Keyframe Editing, Crossfade & Multi-Keyframe I2V**: FLUX.2-klein-4B edits/harmonizes individual frames and synthesizes in-betweens in ~1–2 s; FFmpeg rebuilds timed crossfade drafts; Wan2.1-VACE-1.3B renders continuous multi-keyframe video conditioned directly on your time-anchored frames.
+  - **Real Keyframe Editing, Crossfade & Multi-Keyframe I2V**: FLUX.2-klein-4B edits/harmonizes individual frames and synthesizes in-betweens in ~1–2 s; FFmpeg rebuilds timed crossfade drafts; LTX-2.5 (`fal_ltx25_i2v`) or Wan2.1-VACE-1.3B (`wan_vace_i2v`) renders continuous multi-keyframe video conditioned directly on your time-anchored frames.
+
+- **HCI User Study Mode** (`Study` button in the top bar — implements AI618 Slides 20–21)
+  - **Counterbalanced Within-Subject A/B**: switch cleanly between **Baseline (Prompt-Only)** (direct canvas/inspector/timeline editing locked, same Motion Agent → same V2V) and **Ours (Direct Visual)** with matched starting clips and configurable **Max Render Budget**.
+  - **Matched Task Presets**: `T1a` (*Rising Sun Arc*, 5 s) & `T1b` (*Sky Lantern Drift*, 5 s) controlled editing twins with a live animated emerald **Target Path + Target Ghost** guide and automatic objective **Path RMSE (%)** + **Timing Error (s)** scoring; `T2` (*Solar Energy Explainer*, 6 s) open-ended creative brief; and `B1` (*Mode B Keyframe Storyboard Pilot*, 5 s).
+  - **Telemetry, Questionnaire & CSV Export**: logs elapsed time, full renders, render latency confounds, direct edits, AI prompts, undos/redos, and preview replays; captures post-trial **NASA-TLX**, **CSI**, **Perceived Control/Ownership**, **10-item SUS**, and **Qualitative Debrief** notes; exports ready-to-analyze **Trials CSV** (`/api/study/export.csv`), **Events CSV** (`/api/study/events.csv`), and **JSON** (`/api/study/export.json`).
 
 ## Quick Start
 

@@ -559,3 +559,120 @@ def test_fal_video_providers(tmp_path, monkeypatch):
     assert out_pro.exists()
     assert meta_pro["resolution"] == "1080p"
     assert sub_calls[0][0] == fal_video.config.FAL_LTX_PRO_ENDPOINT
+
+
+def test_hci_study_mode_api(client):
+    c, _ = client
+
+    # 1. Task presets match AI618 Slide 20 (T1a, T1b, T2, B1)
+    tasks = c.get("/api/study/tasks").json()
+    task_ids = {t["id"] for t in tasks}
+    assert task_ids == {"t1a_sun_arc", "t1b_lantern_drift", "t2_solar_explainer", "b1_keyframe_pilot"}
+    t1a = next(t for t in tasks if t["id"] == "t1a_sun_arc")
+    assert t1a["target"] is not None
+
+    # Mode B pilot does not allow baseline prompt-only condition
+    bad = c.post(
+        "/api/study/trials",
+        json={"participant_id": "P99", "condition": "baseline", "task_id": "b1_keyframe_pilot"},
+    )
+    assert bad.status_code == 400
+
+    # 2. Start controlled T1a trial in studio condition
+    started = c.post(
+        "/api/study/trials",
+        json={
+            "participant_id": "P01",
+            "counterbalance_order": "BA",
+            "condition": "studio",
+            "task_id": "t1a_sun_arc",
+            "render_budget": 2,
+        },
+    )
+    assert started.status_code == 200
+    payload = started.json()
+    trial_id = payload["trial"]["id"]
+    pid = payload["project"]["id"]
+
+    # 3. Initial starting scene is deliberately off-path & off-timing
+    f_before = c.get(f"/api/study/trials/{trial_id}/fidelity").json()["fidelity"]
+    assert f_before is not None
+    assert f_before["success"] is False
+    assert f_before["path_rmse_pct"] > 12.0
+    assert f_before["timing_err_s"] > 0.5
+
+    # 4. Correct the Sun layer to match the ground-truth T1a target spec
+    doc = c.get(f"/api/projects/{pid}").json()
+    tgt = t1a["target"]
+    sun = next(l for l in doc["motion"]["layers"] if l["id"] == "sun")
+    sun["path"] = tgt["path"]
+    sun["start"] = tgt["start"]
+    sun["end"] = tgt["end"]
+    sun["props"]["preset"] = tgt["preset"]
+    sun["props"]["easing"] = tgt["easing"]
+    sun["props"]["bez"] = tgt["bez"]
+    assert c.put(f"/api/projects/{pid}", json=doc).status_code == 200
+
+    # Log interaction events
+    assert c.post(f"/api/study/trials/{trial_id}/events", json={"kind": "direct_edit", "elapsed_s": 12.4}).status_code == 200
+    assert c.post(f"/api/study/trials/{trial_id}/events", json={"kind": "preview_play", "elapsed_s": 25.0}).status_code == 200
+    assert c.post(
+        f"/api/study/trials/{trial_id}/events",
+        json={"kind": "render_complete", "elapsed_s": 42.0, "detail": {"latency_ms": 1850, "provider": "mock"}},
+    ).status_code == 200
+
+    # Verify fidelity now passes cleanly
+    f_after = c.get(f"/api/study/trials/{trial_id}/fidelity").json()["fidelity"]
+    assert f_after["success"] is True
+    assert f_after["path_rmse_pct"] < 1.0
+    assert f_after["timing_err_s"] == 0.0
+    assert f_after["preset_match"] is True
+
+    # 5. Finish trial with NASA-TLX + CSI + Control/Ownership + 10-item SUS + Debrief
+    finished = c.post(
+        f"/api/study/trials/{trial_id}/finish",
+        json={
+            "elapsed_s": 58.2,
+            "status": "completed",
+            "survey": {
+                "tlx_mental": 30,
+                "tlx_physical": 10,
+                "tlx_temporal": 20,
+                "tlx_performance": 15,
+                "tlx_effort": 25,
+                "tlx_frustration": 10,
+                "csi_enjoyment": 6,
+                "csi_exploration": 6,
+                "csi_expressiveness": 7,
+                "csi_worth_effort": 6,
+                "perceived_control": 7,
+                "perceived_ownership": 6,
+                "sus_items": [5, 1, 5, 1, 5, 1, 5, 1, 5, 1],
+                "debrief_notes": "Target guide made arc adjustment immediate.",
+            },
+        },
+    )
+    assert finished.status_code == 200
+    fin = finished.json()
+    assert fin["status"] == "completed"
+    assert fin["direct_edits"] == 1
+    assert fin["preview_plays"] == 1
+    assert fin["full_renders"] == 1
+    assert fin["total_render_latency_ms"] == 1850
+    assert fin["fidelity"]["success"] is True
+
+    # 6. Verify CSV and JSON export endpoints
+    csv_res = c.get("/api/study/export.csv")
+    assert csv_res.status_code == 200
+    assert "t1_path_rmse_pct" in csv_res.text and "P01" in csv_res.text and "100.0" in csv_res.text
+
+    ev_res = c.get("/api/study/events.csv")
+    assert ev_res.status_code == 200
+    assert "render_complete" in ev_res.text and "direct_edit" in ev_res.text
+
+    js_res = c.get("/api/study/export.json")
+    assert js_res.status_code == 200
+    assert any(t["id"] == trial_id for t in js_res.json()["trials"])
+
+    # 7. Delete trial cleanly
+    assert c.delete(f"/api/study/trials/{trial_id}").status_code == 200
