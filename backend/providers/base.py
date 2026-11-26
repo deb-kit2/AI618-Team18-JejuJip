@@ -86,6 +86,7 @@ class V2VProvider(ABC):
         seed: int,
         scene: MotionSceneState,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         """Transform editable motion clip into realistic video."""
 
@@ -104,5 +105,6 @@ class I2VProvider(ABC):
         height: int,
         seed: int,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         """Synthesize realistic video conditioned on realistic keyframes + time anchors."""

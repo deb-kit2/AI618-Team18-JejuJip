@@ -39,6 +39,7 @@ class LocalLTX25I2VStub(I2VProvider):
         height: int,
         seed: int,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         raise NotImplementedError("LTX-2.5 checkpoint not configured yet. Switch to 'mock' or configure LTX weights.")
 
@@ -61,6 +62,7 @@ class KlingV2VStub(V2VProvider):
         seed: int,
         scene: MotionSceneState,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         raise NotImplementedError("Kling V2V API not configured yet. Switch to 'mock' or wire API credentials.")
 
@@ -83,6 +85,7 @@ class LocalControlNetV2VStub(V2VProvider):
         seed: int,
         scene: MotionSceneState,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         raise NotImplementedError("Local V2V model not configured yet. Switch to 'mock' or select a checkpoint.")
 

@@ -89,6 +89,7 @@ class MockV2VProvider(V2VProvider):
         seed: int,
         scene: MotionSceneState,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         on_progress(0.06, "Encoding motion graphic", f"{scene.width}×{scene.height} · {scene.fps} fps")
         await asyncio.sleep(0.05)
@@ -148,6 +149,7 @@ class MockI2VProvider(I2VProvider):
         height: int,
         seed: int,
         on_progress: ProgressCallback,
+        quality: str = "fast",
     ) -> dict[str, Any]:
         if not frames:
             raise ValueError("I2V requires at least one keyframe")

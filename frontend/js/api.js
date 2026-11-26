@@ -59,4 +59,5 @@ export const api = {
   listProviders: () => req('/api/providers'),
   setProvider: (slot, provider_id) =>
     req('/api/providers', { method: 'PUT', body: JSON.stringify({ slot, provider_id }) }),
+  preloadProviders: () => req('/api/providers/preload', { method: 'POST' }),
 };

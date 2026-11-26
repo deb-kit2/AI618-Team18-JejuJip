@@ -102,6 +102,7 @@ class MotionSceneState(BaseModel):
     structure: float = 0.65
     prompt: str = "Cinematic studio lighting, smooth physical realism, crisp reflections"
     seed: int = 20417
+    quality: Literal["fast", "balanced", "quality"] = "fast"
     audio_url: str | None = None
     last_motion_video_url: str | None = None
     last_render_url: str | None = None
@@ -166,6 +167,7 @@ class KeyframeStoryboardState(BaseModel):
     last_rendered_hash: str | None = None
     last_rendered_at: float | None = None
     seed: int = 42019
+    quality: Literal["fast", "balanced", "quality"] = "fast"
 
 
 # ---------- Render History & Telemetry ----------
@@ -267,6 +269,7 @@ class RenderRequest(BaseModel):
     structure: float | None = None
     prompt: str | None = None
     seed: int | None = None
+    quality: Literal["fast", "balanced", "quality"] | None = None
     export_gif: bool = True
 
 

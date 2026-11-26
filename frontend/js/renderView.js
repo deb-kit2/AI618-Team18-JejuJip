@@ -64,7 +64,10 @@ export function updateRenderPane() {
     $('#dlGif').download = `${store.project.id}_${a ? 'v2v' : 'i2v'}.gif`;
   }
 
-  const when = ts ? `rendered ${ago(ts * 1000)}` : mp4 ? 'ready' : 'not rendered yet';
+  const latestRec = (store.project.renders || []).find((x) => x.mode === (a ? 'motion' : 'keyframes'));
+  const latTxt = latestRec?.latency_ms ? ` · ${(latestRec.latency_ms / 1000).toFixed(1)}s` : '';
+  const qualTxt = latestRec?.settings?.quality ? ` · ${latestRec.settings.quality}` : '';
+  const when = ts ? `rendered ${ago(ts * 1000)}${qualTxt}${latTxt}` : mp4 ? 'ready' : 'not rendered yet';
   $('#renderCap').innerHTML = run
     ? a
       ? 'V2V render in progress'
@@ -142,6 +145,7 @@ export async function startApprovedRender() {
       structure: mode === 'motion' ? sceneA().structure : undefined,
       prompt: mode === 'motion' ? sceneA().prompt : undefined,
       seed: mode === 'motion' ? sceneA().seed : boardB().seed,
+      quality: mode === 'motion' ? sceneA().quality || 'fast' : boardB().quality || 'fast',
       export_gif: true,
     });
     m.render.jobId = job.id;

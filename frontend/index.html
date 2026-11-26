@@ -250,6 +250,15 @@
             <summary>V2V render settings</summary>
             <div class="more-body">
               <div class="field">
+                <div class="f-top"><label for="aQuality">Render speed</label>
+                  <select id="aQuality" class="sel">
+                    <option value="fast">Fast draft (~35s)</option>
+                    <option value="balanced">Balanced (~85s)</option>
+                    <option value="quality">High quality (~4m)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
                 <div class="f-top"><label for="aRenderer">Scene engine</label>
                   <select id="aRenderer" class="sel">
                     <option value="canvas2d">2D Canvas Composer</option>
@@ -307,6 +316,15 @@
           <div class="switch-line">
             <span style="display:inline-flex;gap:5px;align-items:center">Keep character identity <span class="help" title="Condition this frame on neighboring keyframes so faces and clothes stay consistent." data-ic="help" data-s="14"></span></span>
             <input type="checkbox" class="switch" id="bKeep" aria-label="Keep character identity">
+          </div>
+          <div class="field">
+            <div class="f-top"><label for="bQuality">I2V render speed</label>
+              <select id="bQuality" class="sel">
+                <option value="fast">Fast draft (~30s)</option>
+                <option value="balanced">Balanced (~75s)</option>
+                <option value="quality">High quality (~3–4m)</option>
+              </select>
+            </div>
           </div>
           <div class="field" id="bNotesWrap">
             <span class="f-lbl">Changes on this frame</span>

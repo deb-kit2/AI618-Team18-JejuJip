@@ -140,6 +140,7 @@ export function renderModeBInspector() {
   if (document.activeElement !== $('#bPrompt')) $('#bPrompt').value = f.prompt || '';
   $('#bPromptN').textContent = `${(f.prompt || '').length}/200`;
   $('#bKeep').checked = Boolean(f.keep);
+  $('#bQuality').value = bd.quality || 'fast';
 
   const notes = $('#bNotes');
   const noteList = f.notes || [];
@@ -347,6 +348,13 @@ export function bindModeBInspectorEvents(onSeek) {
     addFrameNote(f, 'identity', f.keep ? 'Identity lock on' : 'Identity lock off');
     commitEdit();
     notify('all');
+  });
+
+  $('#bQuality').addEventListener('change', (e) => {
+    beginEdit();
+    boardB().quality = e.target.value;
+    commitEdit();
+    toast(`I2V render preset → ${e.target.selectedOptions[0].textContent}`);
   });
 
   $('#bUpdate').addEventListener('click', handleUpdateSelectedFrame);

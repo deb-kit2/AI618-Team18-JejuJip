@@ -35,6 +35,7 @@ async def start_render(project_id: str, req: RenderRequest) -> JobStatus:
         prompt = req.prompt if req.prompt is not None else doc.motion.prompt
         structure = req.structure if req.structure is not None else doc.motion.structure
         seed = req.seed if req.seed is not None else doc.motion.seed
+        quality = req.quality or doc.motion.quality or "fast"
         scene_copy = doc.motion.model_copy(deep=True)
         render_id = f"v2v_{uuid.uuid4().hex[:8]}"
 
@@ -50,6 +51,7 @@ async def start_render(project_id: str, req: RenderRequest) -> JobStatus:
                 seed=seed,
                 scene=scene_copy,
                 on_progress=on_progress,
+                quality=quality,
             )
             gif_url = None
             if req.export_gif:
@@ -99,6 +101,7 @@ async def start_render(project_id: str, req: RenderRequest) -> JobStatus:
     frame_pairs = [(f.model_copy(deep=True), storage.resolve_media_path(f.src)) for f in doc.keyframes.frames]
     kf_state = doc.keyframes.model_copy(deep=True)
     seed = req.seed if req.seed is not None else kf_state.seed
+    quality = req.quality or kf_state.quality or "fast"
     render_id = f"i2v_{uuid.uuid4().hex[:8]}"
 
     async def _run_i2v(on_progress: Callable[[float, str, str], None]) -> dict[str, Any]:
@@ -114,6 +117,7 @@ async def start_render(project_id: str, req: RenderRequest) -> JobStatus:
             height=kf_state.height,
             seed=seed,
             on_progress=on_progress,
+            quality=quality,
         )
         gif_url = None
         if req.export_gif:

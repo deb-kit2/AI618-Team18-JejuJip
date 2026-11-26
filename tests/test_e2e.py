@@ -27,6 +27,7 @@ def live_server(tmp_path_factory):
     data_dir = tmp_path_factory.mktemp("e2e_data")
     env = os.environ.copy()
     env["IVS_DATA_DIR"] = str(data_dir)
+    env["IVS_USE_MOCK"] = "1"
     env["PYTHONPATH"] = str(ROOT)
 
     proc = subprocess.Popen(

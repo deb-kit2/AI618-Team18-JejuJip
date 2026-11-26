@@ -33,6 +33,12 @@ def client(tmp_path_factory):
     tmp_data = tmp_path_factory.mktemp("ivs_data")
     import backend.config as cfg
     from backend import main, storage
+    from backend.providers.registry import registry
+
+    # Use fast deterministic mock providers in unit tests (GPU models tested separately)
+    orig_active = dict(registry.active)
+    for slot in registry.active:
+        registry.set_active(slot, "mock")
 
     orig_data = cfg.DATA_DIR
     orig_proj = cfg.PROJECTS_DIR
@@ -54,6 +60,7 @@ def client(tmp_path_factory):
 
     cfg.DATA_DIR = orig_data
     cfg.PROJECTS_DIR = orig_proj
+    registry.active.update(orig_active)
 
 
 def _wait_for_job(c: TestClient, job_id: str, timeout: float = 40.0) -> dict:
@@ -285,6 +292,8 @@ def test_providers_endpoint(client):
     plist = c.get("/api/providers").json()
     slots = {p["slot"] for p in plist}
     assert slots == {"motion_agent", "keyframe_image", "v2v", "i2v"}
+    pids = {p["id"] for p in plist}
+    assert {"qwen_local", "flux2_klein", "wan_vace_v2v", "wan_vace_i2v"}.issubset(pids)
 
     # Switching to unavailable stub returns 400
     bad = c.put("/api/providers", json={"slot": "i2v", "provider_id": "ltx25_local"})

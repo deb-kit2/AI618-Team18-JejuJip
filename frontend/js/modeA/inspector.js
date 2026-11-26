@@ -80,6 +80,7 @@ export function renderModeAInspector() {
 
   $('#aLayerLoop').checked = Boolean(P.loop);
   $('#aLive').checked = m.live;
+  $('#aQuality').value = sc.quality || 'fast';
   $('#aRenderer').value = sc.renderer;
   setRange($('#aStruct'), sc.structure);
   $('#aStructO').textContent = sc.structure.toFixed(2);
@@ -301,6 +302,13 @@ export function bindModeAInspectorEvents(onNeedFullRefresh) {
   $('#aLive').addEventListener('change', (e) => {
     store.ui.motion.live = e.target.checked;
     updateRenderPreviewCard(true);
+  });
+
+  $('#aQuality').addEventListener('change', (e) => {
+    beginEdit();
+    sceneA().quality = e.target.value;
+    commitEdit();
+    toast(`V2V render preset → ${e.target.selectedOptions[0].textContent}`);
   });
 
   $('#aRenderer').addEventListener('change', (e) => {

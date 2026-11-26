@@ -173,8 +173,26 @@ export async function openProvidersModal() {
 
   showModal(
     'AI Model Providers',
-    `<p class="hint">Swap between deterministic local mock engines, external LLM/video APIs, and local GPU models on your 8× RTX A6000 server without changing the studio UI.</p>${grouped.join('')}`
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+       <p class="hint" style="flex:1;min-width:220px">Switch between local RTX A6000 GPU models (GPUs 4–6), fast offline mocks, and external APIs on the fly.</p>
+       <button type="button" class="btn btn-ghost sm" id="preloadGpuBtn">${ic('sparkle', 14)} Warm up active GPU models</button>
+     </div>${grouped.join('')}`
   );
+
+  $('#preloadGpuBtn')?.addEventListener('click', async () => {
+    const btn = $('#preloadGpuBtn');
+    btn.disabled = true;
+    btn.textContent = 'Loading GPU models…';
+    try {
+      const res = await api.preloadProviders();
+      toast('Loaded GPU models: ' + (Object.keys(res.loaded).join(', ') || 'none active'));
+      openProvidersModal();
+    } catch (err) {
+      toast('Preload failed: ' + err.message);
+      btn.disabled = false;
+      btn.textContent = 'Warm up active GPU models';
+    }
+  });
 
   $$('[data-slot][data-pid]').forEach((btn) => {
     btn.addEventListener('click', async () => {
