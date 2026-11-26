@@ -60,4 +60,14 @@ export const api = {
   setProvider: (slot, provider_id) =>
     req('/api/providers', { method: 'PUT', body: JSON.stringify({ slot, provider_id }) }),
   preloadProviders: () => req('/api/providers/preload', { method: 'POST' }),
+
+  studyTasks: () => req('/api/study/tasks'),
+  studyListTrials: () => req('/api/study/trials'),
+  studyStartTrial: (payload) => req('/api/study/trials', { method: 'POST', body: JSON.stringify(payload) }),
+  studyLogEvent: (trialId, payload) =>
+    req(`/api/study/trials/${trialId}/events`, { method: 'POST', body: JSON.stringify(payload) }),
+  studyCheckFidelity: (trialId) => req(`/api/study/trials/${trialId}/fidelity`),
+  studyFinishTrial: (trialId, payload) =>
+    req(`/api/study/trials/${trialId}/finish`, { method: 'POST', body: JSON.stringify(payload) }),
+  studyDeleteTrial: (trialId) => req(`/api/study/trials/${trialId}`, { method: 'DELETE' }),
 };

@@ -150,3 +150,75 @@ def test_full_studio_e2e(live_server):
 
     assert not page_errors, f"Uncaught page errors: {page_errors}"
     assert not console_errors, f"Console errors: {console_errors}"
+
+
+def test_hci_study_mode_e2e(live_server):
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+
+    with sync_playwright() as p:
+        chrome_path = "/usr/bin/google-chrome"
+        launch_kw = {"executable_path": chrome_path} if os.path.exists(chrome_path) else {}
+        browser = p.chromium.launch(**launch_kw)
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        page.goto(live_server, wait_until="networkidle")
+        page.wait_for_selector("#openStudy")
+
+        # 1. Open Study Hub modal & start Baseline T1a trial with render budget = 1
+        page.click("#openStudy")
+        page.wait_for_selector("#startStudyForm")
+        page.fill("#stPart", "P07")
+        page.select_option("#stOrder", "AB")
+        page.select_option("#stCond", "baseline")
+        page.select_option("#stTask", "t1a_sun_arc")
+        page.fill("#stBudget", "1")
+        page.click("#stStartBtn")
+
+        # 2. Verify Study Banner, Baseline lock, and animated T1 Target Guide overlay
+        page.wait_for_selector("#studyBanner:not([hidden])")
+        assert "Baseline" in page.inner_text("#sbCondPill")
+        assert "P07" in page.inner_text("#sbPart")
+        assert "0/1" in page.inner_text("#sbBudget")
+        assert page.locator("#baselineLockNotice").is_visible()
+        assert page.locator("#aPosX").is_disabled()
+        assert page.locator("#aOverlay").is_hidden()
+        assert page.locator("#aStudyTarget svg").is_visible()
+
+        # 3. Run AI Agent edit in Baseline mode
+        page.fill("#agentInput", "Move sun higher and smoother")
+        page.click("#agentSubmit")
+        page.wait_for_timeout(400)
+
+        # 4. Trigger approved V2V render -> budget hits 1/1
+        page.click("#approve")
+        page.wait_for_selector("#renderExportRow:not([hidden])", timeout=35000)
+        assert "1/1" in page.inner_text("#sbBudget")
+
+        # 5. Render budget gate blocks a second render
+        page.click("#renderAgain")
+        page.wait_for_timeout(250)
+        assert "budget" in page.inner_text("#toast").lower()
+
+        # 6. Finish trial & submit NASA-TLX + CSI + SUS + Debrief survey
+        page.click("#sbFinishBtn")
+        page.wait_for_selector("#studySurveyForm")
+        assert page.locator(".fid-summary").is_visible()
+        page.fill("#debriefNotes", "Prompting arc coordinates took multiple guesses.")
+        page.click("#surveySubmitBtn")
+
+        # 7. Sessions & Export tab opens with logged row & CSV links; study banner closes cleanly
+        page.wait_for_selector(".trial-table")
+        table_txt = page.inner_text(".trial-table")
+        assert "P07" in table_txt and "baseline" in table_txt and "1/1" in table_txt
+        assert page.locator('a[href="/api/study/export.csv"]').is_visible()
+        assert page.locator('a[href="/api/study/events.csv"]').is_visible()
+        page.click("#modalClose")
+        assert page.locator("#studyBanner").is_hidden()
+
+        browser.close()
+
+    assert not page_errors, f"Uncaught page errors: {page_errors}"
+    assert not console_errors, f"Console errors: {console_errors}"

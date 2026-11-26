@@ -12,6 +12,7 @@ import {
   esc,
   fmtTC,
   isA,
+  isBaseline,
   layerKeys,
   M,
   notify,
@@ -357,6 +358,12 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
   grid.addEventListener('pointerdown', (e) => {
     const t = e.target;
     if (t.closest('#ruler') || t.closest('.ph-badge')) return scrub(e);
+    if (isBaseline()) {
+      if (t.dataset.trim || t.classList.contains('dia') || t.classList.contains('adia')) {
+        toast('Direct timeline editing is locked in Baseline condition — use the AI prompt bar.');
+      }
+      return;
+    }
     if (t.dataset.trim) return dragTrim(e);
     if (t.classList.contains('dia')) return dragDia(e);
     if (t.classList.contains('adia')) return dragAnchor(e);
@@ -366,6 +373,10 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
     const t = e.target;
     const add = t.closest('[data-act="addkey"]');
     if (add) {
+      if (isBaseline()) {
+        toast('Direct timeline editing is locked in Baseline condition — use the AI prompt bar.');
+        return;
+      }
       const id = add.closest('.th').dataset.id;
       const L = sceneA().layers.find((l) => l.id === id);
       const curT = store.ui.motion.t;

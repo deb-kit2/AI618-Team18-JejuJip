@@ -1,10 +1,11 @@
 /** Unified playback engine synchronizing Mode A live canvas/sandbox, Mode B keyframes, and <video> panes. */
 
 import { ic } from './icons.js';
-import { $, $$, boardB, clamp, isA, M, sceneA, selLayer, store } from './state.js';
+import { $, $$, boardB, clamp, emitStudyEvent, isA, M, sceneA, selLayer, store } from './state.js';
 import { renderModeAFrame } from './modeA/engine.js';
 import { frameIndexAt, selectFrame, stopTransition, transState } from './modeB/inspector.js';
 import { updatePlayhead } from './timeline.js';
+import { renderStudyTargetOverlay } from './study.js';
 
 const activeDur = () => (isA() ? sceneA()?.dur || 5 : boardB()?.dur || 10);
 
@@ -36,6 +37,7 @@ export function seek(t) {
 function onTimeUpdate() {
   const m = M();
   updatePlayhead();
+  if (isA()) renderStudyTargetOverlay();
   if (!isA() && m.step === 'edit') {
     const k = frameIndexAt(m.t);
     if (k !== m.sel) {
@@ -50,6 +52,7 @@ export function play() {
   if (m.render.state === 'running' && m.step === 'render') return;
   if (m.t >= dur - 0.05) seek(0);
   store.playing = true;
+  emitStudyEvent('preview_play', { mode: store.mode, step: m.step });
   for (const v of syncVideos()) {
     v.playbackRate = store.rate;
     try {

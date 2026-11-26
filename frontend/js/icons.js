@@ -50,6 +50,7 @@ export const ICON = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   svg: '<path d="M4 17l4-10 4 10M5.5 14h5M15 7l2.5 10L20 7"/>',
+  flask: '<path d="M9 3h6M10 3v5.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 8.5V3"/><path d="M7.5 15h9"/>',
 };
 
 export const ic = (name, size = 18) =>

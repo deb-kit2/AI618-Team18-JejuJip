@@ -19,8 +19,31 @@ if [[ "${1:-}" == "--mock" ]]; then
   echo "Starting Interactive Video Studio in FAST MOCK mode on http://localhost:${PORT} ..."
 else
   export IVS_USE_MOCK="${IVS_USE_MOCK:-0}"
-  echo "Starting Interactive Video Studio with LOCAL GPU models (cuda:4 Qwen2.5-Coder-7B, cuda:5 FLUX.2-klein-4B, cuda:6 Wan2.1-VACE-1.3B)"
-  echo "HF cache: ${IVS_HF_CACHE} | URL: http://localhost:${PORT}"
+  HAS_GEMINI=0
+  HAS_FAL=0
+  if [[ -n "${GEMINI_API_KEY:-}${GOOGLE_API_KEY:-}" ]] || { [[ -f "$ROOT_DIR/.env" ]] && grep -Eq '^\s*(export\s+)?(GEMINI_API_KEY|GOOGLE_API_KEY)=.+' "$ROOT_DIR/.env"; }; then
+    HAS_GEMINI=1
+  fi
+  if [[ -n "${FAL_KEY:-}" ]] || { [[ -f "$ROOT_DIR/.env" ]] && grep -Eq '^\s*(export\s+)?FAL_KEY=.+' "$ROOT_DIR/.env"; }; then
+    HAS_FAL=1
+  fi
+
+  if [[ "$HAS_GEMINI" -eq 1 ]]; then
+    AGENT_SUMMARY="Mode A: Gemini Flash-Lite (API) | Mode B Keyframes: Local FLUX.2-klein-4B (cuda:5; Gemini Image available in ⚙)"
+  else
+    AGENT_SUMMARY="Local GPU (cuda:4 Qwen2.5-Coder-7B, cuda:5 FLUX.2-klein-4B)"
+  fi
+
+  if [[ "$HAS_FAL" -eq 1 ]]; then
+    VIDEO_SUMMARY="fal.ai Cloud (Wan 2.2 V2V / Kling Pro V2V + LTX-2.5 I2V)"
+  else
+    VIDEO_SUMMARY="Local GPU (cuda:6 Wan2.1-VACE-1.3B)"
+  fi
+
+  echo "Starting Interactive Video Studio:"
+  echo "  • Agent & Keyframes : ${AGENT_SUMMARY}"
+  echo "  • V2V & I2V Render  : ${VIDEO_SUMMARY}"
+  echo "  • HF cache: ${IVS_HF_CACHE} | URL: http://localhost:${PORT}"
 fi
 
 cd "$ROOT_DIR"

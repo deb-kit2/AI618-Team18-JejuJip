@@ -1,7 +1,7 @@
 /** Shared Approval Gate: exports edited Mode A clip or Mode B storyboard, triggers real async V2V/I2V render job, polls progress, and handles MP4/GIF download. */
 
 import { api } from './api.js';
-import { $, $$, boardB, clamp, contentHash, isA, M, notify, sceneA, scheduleSave, store, toast } from './state.js';
+import { $, $$, boardB, clamp, contentHash, emitStudyEvent, isA, M, notify, sceneA, scheduleSave, store, toast } from './state.js';
 import { captureMotionFrames } from './modeA/engine.js';
 import { rebuildCrossfadeDraft, stopTransition } from './modeB/inspector.js';
 import { pause, play, seek } from './playback.js';
@@ -108,8 +108,18 @@ export async function startApprovedRender() {
   const m = store.ui[mode];
   if (m.render.state === 'running') return;
 
+  if (store.study.active && store.study.trial) {
+    const used = store.study.trial.full_renders || 0;
+    const budget = store.study.trial.render_budget || 3;
+    if (used >= budget) {
+      toast(`Render budget reached (${used}/${budget}) — click Finish & Survey to submit your clip.`);
+      return;
+    }
+  }
+
   pause();
   stopTransition();
+  emitStudyEvent('render_start', { mode, edits_since_render: m.edits });
 
   const snapHash = contentHash(mode);
   m.step = 'render';
@@ -178,6 +188,11 @@ export async function startApprovedRender() {
         m.render = { state: 'done', p: 1, phase: 'Done', sub: '', jobId: job.id };
 
         const lat = st.result?.latency_ms ? `${(st.result.latency_ms / 1000).toFixed(1)} s` : '';
+        emitStudyEvent('render_complete', {
+          mode,
+          provider: st.provider,
+          latency_ms: st.result?.latency_ms || 0,
+        });
         toast(`${mode === 'motion' ? 'V2V' : 'I2V'} render complete ${lat ? `(${lat})` : ''}`);
         notify('all');
         if (store.mode === mode && m.step === 'render') {
@@ -193,6 +208,7 @@ export async function startApprovedRender() {
     }
   } catch (err) {
     m.render = { state: 'idle', p: 0, phase: '', sub: '', jobId: null };
+    emitStudyEvent('render_failed', { mode, error: err.message });
     notify('all');
     toast('Render failed: ' + err.message);
   }

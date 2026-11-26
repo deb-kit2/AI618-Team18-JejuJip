@@ -1,8 +1,9 @@
 /** Mode A direct-manipulation overlay: Move, Reshape Bezier, Freehand Draw Path, and Timing dots. */
 
-import { $, $$, beginEdit, cancelEdit, clamp, commitEdit, esc, layerKeys, notify, sceneA, selLayer, store, toast } from '../state.js';
+import { $, $$, beginEdit, cancelEdit, clamp, commitEdit, esc, isBaseline, layerKeys, notify, sceneA, selLayer, store, toast } from '../state.js';
 import { ic } from '../icons.js';
 import { bezEase, bezPoint, renderModeAFrame } from './engine.js';
+import { renderStudyTargetOverlay } from '../study.js';
 
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 let drawnPts = [];
@@ -33,11 +34,12 @@ export function buildAOverlay() {
 }
 
 export function updateAOverlay() {
+  renderStudyTargetOverlay();
   const ov = $('#aOverlay');
   if (!ov || !$('#aBox')) return;
   const m = store.ui.motion;
   const L = selLayer();
-  const show = m.step === 'edit' && Boolean(L);
+  const show = m.step === 'edit' && Boolean(L) && !isBaseline();
   ov.hidden = !show;
   if (!show) return;
 
