@@ -1,4 +1,4 @@
-"""Application configuration, filesystem paths, GPU allocation, and environment settings."""
+"""Application configuration, .env loading, filesystem paths, GPU allocation, and model settings."""
 
 from __future__ import annotations
 
@@ -9,6 +9,35 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 LEGACY_DEMO_DIR = ROOT_DIR / "InteractiveVideoStudio"
 LEGACY_ASSETS_DIR = LEGACY_DEMO_DIR / "assets"
+
+
+def load_dotenv_file(env_path: Path | None = None) -> dict[str, str]:
+    """Load KEY=VALUE pairs from a gitignored `.env` file without overriding existing shell env vars."""
+    path = env_path or (ROOT_DIR / ".env")
+    loaded: dict[str, str] = {}
+    if not path.exists():
+        return loaded
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        if "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+            val = val[1:-1]
+        if key and val:
+            os.environ.setdefault(key, val)
+            loaded[key] = os.environ[key]
+    return loaded
+
+
+# Load `.env` once before reading config settings
+load_dotenv_file()
 
 DATA_DIR = Path(os.environ.get("IVS_DATA_DIR", str(ROOT_DIR / "data"))).resolve()
 PROJECTS_DIR = DATA_DIR / "projects"
@@ -27,6 +56,18 @@ LOCAL_FLUX_DEVICE = os.environ.get("IVS_LOCAL_FLUX_DEVICE", "cuda:5")
 
 LOCAL_VACE_MODEL = os.environ.get("IVS_LOCAL_VACE_MODEL", "Wan-AI/Wan2.1-VACE-1.3B-diffusers")
 LOCAL_VACE_DEVICE = os.environ.get("IVS_LOCAL_VACE_DEVICE", "cuda:6")
+
+# Gemini API model IDs (flash-lite defaults for free-tier headroom; auto-fallback built in)
+GEMINI_MODEL = os.environ.get("IVS_GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_IMAGE_MODEL = os.environ.get("IVS_GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")
+
+# fal.ai Video API endpoints & cost safeguard (requires FAL_KEY in .env or shell)
+FAL_KEY = os.environ.get("FAL_KEY", "")
+FAL_WAN_V2V_ENDPOINT = os.environ.get("IVS_FAL_WAN_V2V_ENDPOINT", "fal-ai/wan/v2.2-a14b/video-to-video")
+FAL_KLING_V2V_ENDPOINT = os.environ.get("IVS_FAL_KLING_V2V_ENDPOINT", "fal-ai/kling-video/o3/pro/video-to-video/edit")
+FAL_LTX_FAST_ENDPOINT = os.environ.get("IVS_FAL_LTX_FAST_ENDPOINT", "lightricks/ltx-2.5/image-to-video/fast")
+FAL_LTX_PRO_ENDPOINT = os.environ.get("IVS_FAL_LTX_PRO_ENDPOINT", "lightricks/ltx-2.5/image-to-video/pro")
+FAL_MAX_I2V_SEGMENTS = int(os.environ.get("IVS_FAL_MAX_I2V_SEGMENTS", "6"))
 
 # Inference step budgets & speed/quality presets (tuned for interactive RTX A6000 editing)
 FLUX_STEPS = int(os.environ.get("IVS_FLUX_STEPS", "4"))
@@ -62,17 +103,37 @@ VACE_PRESETS: dict[str, dict] = {
     },
 }
 
-# Default provider selections: use local GPU stack by default unless IVS_USE_MOCK=1
-_use_mock = os.environ.get("IVS_USE_MOCK", "0").lower() in ("1", "true", "yes")
-DEFAULT_MOTION_AGENT = os.environ.get("IVS_MOTION_AGENT", "mock" if _use_mock else "qwen_local")
-DEFAULT_KEYFRAME_PROVIDER = os.environ.get("IVS_KEYFRAME_PROVIDER", "mock" if _use_mock else "flux2_klein")
-DEFAULT_V2V_PROVIDER = os.environ.get("IVS_V2V_PROVIDER", "mock" if _use_mock else "wan_vace_v2v")
-DEFAULT_I2V_PROVIDER = os.environ.get("IVS_I2V_PROVIDER", "mock" if _use_mock else "wan_vace_i2v")
-
 # Optional API keys for external providers
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
+
+# Default provider selections:
+# - If IVS_USE_MOCK=1 -> all mock
+# - Else GEMINI_API_KEY activates Gemini Flash-Lite (`gemini-3.5-flash-lite`) for Mode A Motion Agent
+#   (Gemini image-generation models have limit: 0 on Gemini's Free Tier, so Mode B Keyframes defaults to
+#   local GPU `flux2_klein` (~2s/edit, free) unless IVS_KEYFRAME_PROVIDER=gemini_image is explicitly set).
+# - FAL_KEY activates fal.ai (Wan 2.2 V2V + LTX-2.5 Multi-Keyframe I2V); unconfigured slots fall back
+#   to local GPU models on cuda:4–6 (all hot-swappable in the ⚙ modal).
+_use_mock = os.environ.get("IVS_USE_MOCK", "0").lower() in ("1", "true", "yes")
+_has_gemini = bool(GEMINI_API_KEY)
+_has_fal = bool(FAL_KEY)
+DEFAULT_MOTION_AGENT = os.environ.get(
+    "IVS_MOTION_AGENT",
+    "mock" if _use_mock else ("gemini" if _has_gemini else "qwen_local"),
+)
+DEFAULT_KEYFRAME_PROVIDER = os.environ.get(
+    "IVS_KEYFRAME_PROVIDER",
+    "mock" if _use_mock else "flux2_klein",
+)
+DEFAULT_V2V_PROVIDER = os.environ.get(
+    "IVS_V2V_PROVIDER",
+    "mock" if _use_mock else ("fal_wan_v2v" if _has_fal else "wan_vace_v2v"),
+)
+DEFAULT_I2V_PROVIDER = os.environ.get(
+    "IVS_I2V_PROVIDER",
+    "mock" if _use_mock else ("fal_ltx25_i2v" if _has_fal else "wan_vace_i2v"),
+)
 
 # Safety & media limits
 MAX_UPLOAD_MB = 100

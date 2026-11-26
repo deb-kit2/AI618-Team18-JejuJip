@@ -12,6 +12,8 @@ from backend.providers.base import (
     MotionAgentProvider,
     V2VProvider,
 )
+from backend.providers.fal_video import FalKlingV2VProvider, FalLTX25I2VProvider, FalWanV2VProvider
+from backend.providers.gemini_keyframe import GeminiKeyframeImageProvider
 from backend.providers.llm_motion import (
     AnthropicMotionAgentProvider,
     GeminiMotionAgentProvider,
@@ -23,10 +25,7 @@ from backend.providers.local_vace import WanVACEI2VProvider, WanVACEV2VProvider,
 from backend.providers.mock_keyframe import MockKeyframeImageProvider
 from backend.providers.mock_motion import MockMotionAgentProvider
 from backend.providers.mock_video import MockI2VProvider, MockV2VProvider
-from backend.providers.stubs import (
-    KlingV2VStub,
-    LocalLTX25I2VStub,
-)
+from backend.providers.stubs import LocalLTX25I2VStub
 from backend.schemas import ProviderInfo
 
 
@@ -34,22 +33,25 @@ class ProviderRegistry:
     def __init__(self) -> None:
         self.slots: dict[str, dict[str, Any]] = {
             "motion_agent": {
+                "gemini": GeminiMotionAgentProvider(),
                 "qwen_local": QwenLocalMotionAgentProvider(),
                 "mock": MockMotionAgentProvider(),
                 "anthropic": AnthropicMotionAgentProvider(),
                 "openai": OpenAIMotionAgentProvider(),
-                "gemini": GeminiMotionAgentProvider(),
             },
             "keyframe_image": {
+                "gemini_image": GeminiKeyframeImageProvider(),
                 "flux2_klein": Flux2KleinKeyframeProvider(),
                 "mock": MockKeyframeImageProvider(),
             },
             "v2v": {
+                "fal_wan_v2v": FalWanV2VProvider(),
+                "fal_kling_v2v": FalKlingV2VProvider(),
                 "wan_vace_v2v": WanVACEV2VProvider(),
                 "mock": MockV2VProvider(),
-                "kling_v2v": KlingV2VStub(),
             },
             "i2v": {
+                "fal_ltx25_i2v": FalLTX25I2VProvider(),
                 "wan_vace_i2v": WanVACEI2VProvider(),
                 "mock": MockI2VProvider(),
                 "ltx25_local": LocalLTX25I2VStub(),

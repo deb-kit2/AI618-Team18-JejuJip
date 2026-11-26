@@ -4,18 +4,18 @@
 
 Externalize motion intent as fast, inspectable, editable previews first, then commit through a shared approval gate to generative video realism (V2V / I2V).
 
-## Local GPU Model Stack (Configured on GPUs 4–6)
+## AI Provider Stack (Cloud API + Local GPU)
 
-All weights are cached in `/home/deb-kit2/PretrainedPool` (`IVS_HF_CACHE` / `HF_HOME`) and lazy-loaded on first use (or warmed up via the `⚙` **AI Model Providers** modal):
+All 4 studio slots automatically prefer cloud APIs when keys are present in `.env`, or fall back to local GPU models cached in `/home/deb-kit2/PretrainedPool` (`IVS_HF_CACHE` / `HF_HOME`, lazy-loaded on first use):
 
-| Studio Slot | Default Local GPU Provider | Model ID | Device |
+| Studio Slot | Cloud API Provider (when key set) | Local GPU Fallback | Device |
 |---|---|---|---|
-| **Mode A · Motion Agent (LLM)** | `qwen_local` | `Qwen/Qwen2.5-Coder-7B-Instruct` | `cuda:4` |
-| **Mode B · Keyframe Gen & Edit** | `flux2_klein` | `black-forest-labs/FLUX.2-klein-4B` | `cuda:5` |
-| **Mode A · V2V Realism Renderer** | `wan_vace_v2v` | `Wan-AI/Wan2.1-VACE-1.3B-diffusers` | `cuda:6` |
-| **Mode B · Multi-Keyframe I2V** | `wan_vace_i2v` | `Wan-AI/Wan2.1-VACE-1.3B-diffusers` *(shared)* | `cuda:6` |
+| **Mode A · Motion Agent (LLM)** | `gemini` (`gemini-3.5-flash-lite`) | `qwen_local` (`Qwen/Qwen2.5-Coder-7B-Instruct`) | `cuda:4` |
+| **Mode B · Keyframe Gen & Edit** | `gemini_image` (`gemini-3.1-flash-lite-image`) | `flux2_klein` (`black-forest-labs/FLUX.2-klein-4B`) | `cuda:5` |
+| **Mode A · V2V Realism Renderer** | `fal_wan_v2v` (Wan 2.2 V2V) or `fal_kling_v2v` (Kling Pro V2V) | `wan_vace_v2v` (`Wan-AI/Wan2.1-VACE-1.3B-diffusers`) | `cuda:6` |
+| **Mode B · Multi-Keyframe I2V** | `fal_ltx25_i2v` (LTX-2.5 Fast / Pro w/ `end_image_url` stitching) | `wan_vace_i2v` (`Wan-AI/Wan2.1-VACE-1.3B-diffusers`) | `cuda:6` |
 
-You can hot-swap any slot at runtime between local GPU models, instant offline mocks (`mock`), or external LLM APIs (`anthropic`, `openai`, `gemini`) via the top-right gear (`⚙`) button.
+You can hot-swap any slot at runtime between Cloud APIs (`gemini`, `gemini_image`, `fal_wan_v2v`, `fal_kling_v2v`, `fal_ltx25_i2v`, `anthropic`, `openai`), local GPU models, or instant offline mocks (`mock`) via the top-right gear (`⚙`) button.
 
 ## Features
 
@@ -32,16 +32,28 @@ You can hot-swap any slot at runtime between local GPU models, instant offline m
 
 ## Quick Start
 
-Start with local GPU models on GPUs 4–6:
+### Option A: Plug in Google Gemini (Flash-Lite) + fal.ai Cloud Video (Recommended)
+
+1. Create a local `.env` file in the project root (`.env` is gitignored and loaded automatically) with your Google AI Studio key (`https://aistudio.google.com/apikey`) and/or fal.ai key (`https://fal.ai/dashboard/keys`):
+   ```env
+   GEMINI_API_KEY=AIza...
+   FAL_KEY=your_fal_api_key
+   # Optional: adjust max LTX-2.5 beats per Mode B render (default 6)
+   IVS_FAL_MAX_I2V_SEGMENTS=6
+   ```
+2. Launch the studio:
+   ```bash
+   ./run.sh
+   ```
+   - `GEMINI_API_KEY` automatically activates **Gemini Flash-Lite** (`gemini-3.5-flash-lite`) for Mode A Motion Agent (works on Gemini's Free Tier). Mode B Keyframes stays on fast free local **FLUX.2-klein-4B** (`cuda:5`, ~2 s/edit) by default since Gemini image models require a billed AI Studio tier, and you can switch to `gemini_image` anytime via `⚙` or `IVS_KEYFRAME_PROVIDER=gemini_image`.
+   - `FAL_KEY` automatically activates **fal.ai Wan 2.2 V2V** (`fal_wan_v2v`, honors Structure strength; switchable to **Kling Pro V2V** `fal_kling_v2v` in `⚙`) and **fal.ai LTX-2.5 Multi-Keyframe I2V** (`fal_ltx25_i2v`, uses Fast 720p for `Fast`/`Balanced` and Pro 1080p for `High quality`).
+   - **Cost safeguard**: `IVS_FAL_MAX_I2V_SEGMENTS=6` caps LTX-2.5 calls per render by evenly sampling hero anchors on large storyboards (e.g., the 32-frame Orvelle demo). Adjust in `.env` as needed.
+
+### Option B: Fully Local GPU Stack (GPUs 4–6) or Mock Mode
 
 ```bash
-./run.sh
-```
-
-Or start in fast CPU-only mock mode (zero GPU VRAM):
-
-```bash
-./run.sh --mock
+./run.sh          # Local GPUs for any slot without a cloud API key
+./run.sh --mock   # Instant CPU-only mock mode (zero GPU VRAM, zero API cost)
 ```
 
 When SSH-ed into the Linux server, forward port `8000` (`ssh -L 8000:localhost:8000 <user>@<host>`) and open **http://localhost:8000** in your local browser.
