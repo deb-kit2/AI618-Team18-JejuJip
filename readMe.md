@@ -43,16 +43,17 @@ You can hot-swap any slot at runtime between Cloud APIs (`gemini`, `gemini_image
    ```env
    GEMINI_API_KEY=AIza...
    FAL_KEY=your_fal_api_key
-   # Optional: adjust max LTX-2.5 beats per Mode B render (default 6)
-   IVS_FAL_MAX_I2V_SEGMENTS=6
+   # Optional: 480p budget defaults (already active out of the box)
+   IVS_FAL_V2V_RESOLUTION=480p
+   IVS_FAL_MAX_I2V_SEGMENTS=3
    ```
 2. Launch the studio:
    ```bash
    ./run.sh
    ```
-   - `GEMINI_API_KEY` automatically activates **Gemini Flash-Lite** (`gemini-3.5-flash-lite`) for Mode A Motion Agent (works on Gemini's Free Tier). Mode B Keyframes stays on fast free local **FLUX.2-klein-4B** (`cuda:5`, ~2 s/edit) by default since Gemini image models require a billed AI Studio tier, and you can switch to `gemini_image` anytime via `⚙` or `IVS_KEYFRAME_PROVIDER=gemini_image`.
-   - `FAL_KEY` automatically activates **fal.ai Wan 2.2 V2V** (`fal_wan_v2v`, honors Structure strength; switchable to **Kling Pro V2V** `fal_kling_v2v` in `⚙`) and **fal.ai LTX-2.5 Multi-Keyframe I2V** (`fal_ltx25_i2v`, uses Fast 720p for `Fast`/`Balanced` and Pro 1080p for `High quality`).
-   - **Cost safeguard**: `IVS_FAL_MAX_I2V_SEGMENTS=6` caps LTX-2.5 calls per render by evenly sampling hero anchors on large storyboards (e.g., the 32-frame Orvelle demo). Adjust in `.env` as needed.
+   - `GEMINI_API_KEY` automatically activates **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`) for Mode A Motion Agent and **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`) for Mode B Keyframe Gen/Edit (local **FLUX.2-klein-4B** remains one-click selectable in `⚙`).
+   - `FAL_KEY` automatically activates **fal.ai Wan 2.2 V2V** (`fal_wan_v2v` at `480p`, honors Structure strength; switchable to **Kling Pro V2V** `fal_kling_v2v` in `⚙`) and **fal.ai LTX-2.5 Fast Multi-Keyframe I2V** (`fal_ltx25_i2v`, lowest LTX API resolution `720p`, stitched to `480p`).
+   - **Cost safeguard**: `IVS_FAL_MAX_I2V_SEGMENTS=3` caps LTX-2.5 calls per render by evenly sampling hero anchors on large storyboards, and Wan 2.2 V2V runs at `480p` with frame count matched to clip duration.
 
 ### Option B: Fully Local GPU Stack (GPUs 4–6) or Mock Mode
 

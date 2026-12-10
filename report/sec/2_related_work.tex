@@ -1,0 +1,36 @@
+\section{Related Work}
+\label{sec:related}
+
+Our work builds on three areas: interactive animation tools, human-AI video tools, and controllable video models. Table~\ref{tab:related} compares \sys with prior systems.
+
+\paragraph{Interactive and Code-Based Animation}
+Early tools showed that beginners can create lively motion without complex timelines by sketching paths and motion effects on drawings, as in Draco~\cite{kazi2014draco} and Kitty~\cite{kazi2014kitty}. Newer tools pair LLMs with editable code. Keyframer~\cite{tseng2024keyframer} turns text prompts on SVGs into editable CSS animations with property controls. LogoMotion~\cite{liu2025logomotion} generates JavaScript animations with simple timing widgets. Notational Animating~\cite{shi2026notational} lets users draw start, path, and end cues on static art to guide keyframe images. These tools show the power of editable previews, but they stop at 2D graphics or still frames instead of feeding into realistic video generation.
+
+\paragraph{Human-AI Video Authoring}
+Studies show that text prompts alone give weak control over layout and motion~\cite{liu2022design,peng2026design}. To help users iterate, VideoDiff~\cite{huh2025videodiff} puts generated clips side by side for easy comparison. Vidmento~\cite{yeh2026vidmento} expands video stories in context, and text-native editors link script edits to video clips~\cite{liu2026textnative}. Closer to our approach, Cao et al.~\cite{cao2025compositional} advocate editable building blocks for human-AI design, Compos3D~\cite{faruqi2026compos3d} uses part-based 3D editing, and PrevizWhiz~\cite{hu2026previzwhiz} combines rough 3D scenes with 2D video to guide video generation. We extend this idea for beginners by putting \emph{both} 2D/code motion graphics (\modea) and realistic keyframe storyboards (\modeb) inside one tool with an explicit render gate.
+
+\paragraph{Controllable Video Models}
+Recent video models add motion controls directly to diffusion. AnimateDiff~\cite{guo2023animatediff}, MotionCtrl~\cite{wang2024motionctrl}, and DragNUWA~\cite{yin2023dragnuwa} support camera paths and drag points. Unified models such as Wan2.1-VACE~\cite{jiang2025vace}, LTX-Video / LTX-2.5~\cite{hacohen2024ltx}, and modern V2V editors allow video restyling and start-to-end keyframe transitions. Still, their raw inputs and settings are too technical for beginners. \sys wraps cloud models (Gemini~\cite{google2025gemini}, LTX-2.5, Wan~2.2, Kling) and local open-weight models (Qwen2.5-Coder~\cite{hui2024qwen25coder}, FLUX.2-klein~\cite{bfl2025flux}, Wan2.1-VACE~\cite{jiang2025vace}) inside one friendly workspace.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Comparison with prior animation and AI video tools.} \cmark~supported, \pmark~partial, \xmark~not supported.}
+\label{tab:related}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{System} & \textbf{Spatial /} & \textbf{Timing /} & \textbf{AI} & \textbf{V2V / I2V} & \textbf{Approval} & \textbf{Dual} \\
+                & \textbf{Path Edit} & \textbf{Easing}   & \textbf{Agent} & \textbf{Realism} & \textbf{Gate} & \textbf{A+B} \\
+\midrule
+Draco / Kitty~\cite{kazi2014draco,kazi2014kitty} & \cmark & \pmark & \xmark & \xmark & \xmark & \xmark \\
+Keyframer~\cite{tseng2024keyframer} & \pmark & \cmark & \cmark & \xmark & \xmark & \xmark \\
+LogoMotion~\cite{liu2025logomotion} & \pmark & \cmark & \cmark & \xmark & \xmark & \xmark \\
+Notational Anim.~\cite{shi2026notational} & \cmark & \pmark & \cmark & \xmark & \pmark & \xmark \\
+VideoDiff~\cite{huh2025videodiff} & \xmark & \pmark & \cmark & \cmark & \pmark & \xmark \\
+PrevizWhiz~\cite{hu2026previzwhiz} & \cmark & \pmark & \pmark & \cmark & \cmark & \xmark \\
+Prompt-to-Video (Base) & \xmark & \xmark & \cmark & \cmark & \xmark & \xmark \\
+\midrule
+\textbf{\sys (Ours)} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}}
+\end{table}

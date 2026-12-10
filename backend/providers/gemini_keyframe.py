@@ -74,9 +74,9 @@ def _extract_image_from_response(resp: Any) -> Image.Image:
 class GeminiKeyframeImageProvider(KeyframeImageProvider):
     meta = ProviderMeta(
         id="gemini_image",
-        label="Google Gemini Image (API)",
+        label="Nano Banana 2 Lite · Gemini Image (API)",
         kind="api",
-        note=f"Model: {config.GEMINI_IMAGE_MODEL} · set GEMINI_API_KEY in .env or shell. Cloud T2I, localized region edit, subject move & in-betweens.",
+        note=f"Model: {config.GEMINI_IMAGE_MODEL} (~$0.03/img, ~4s) · set GEMINI_API_KEY in .env. Cloud T2I, localized region edit, subject move & in-betweens.",
     )
 
     def __init__(self, model: str | None = None) -> None:

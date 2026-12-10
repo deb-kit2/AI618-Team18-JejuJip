@@ -57,17 +57,19 @@ LOCAL_FLUX_DEVICE = os.environ.get("IVS_LOCAL_FLUX_DEVICE", "cuda:5")
 LOCAL_VACE_MODEL = os.environ.get("IVS_LOCAL_VACE_MODEL", "Wan-AI/Wan2.1-VACE-1.3B-diffusers")
 LOCAL_VACE_DEVICE = os.environ.get("IVS_LOCAL_VACE_DEVICE", "cuda:6")
 
-# Gemini API model IDs (flash-lite defaults for free-tier headroom; auto-fallback built in)
+# Gemini API model IDs (Flash-Lite + Nano Banana 2 Lite for fastest/cheapest cloud generation)
 GEMINI_MODEL = os.environ.get("IVS_GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_IMAGE_MODEL = os.environ.get("IVS_GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")
 
-# fal.ai Video API endpoints & cost safeguard (requires FAL_KEY in .env or shell)
+# fal.ai Video API endpoints, 480p budget defaults & cost safeguard (requires FAL_KEY in .env or shell)
 FAL_KEY = os.environ.get("FAL_KEY", "")
 FAL_WAN_V2V_ENDPOINT = os.environ.get("IVS_FAL_WAN_V2V_ENDPOINT", "fal-ai/wan/v2.2-a14b/video-to-video")
+FAL_WAN_V2V_RESOLUTION = os.environ.get("IVS_FAL_V2V_RESOLUTION", "480p")
 FAL_KLING_V2V_ENDPOINT = os.environ.get("IVS_FAL_KLING_V2V_ENDPOINT", "fal-ai/kling-video/o3/pro/video-to-video/edit")
 FAL_LTX_FAST_ENDPOINT = os.environ.get("IVS_FAL_LTX_FAST_ENDPOINT", "lightricks/ltx-2.5/image-to-video/fast")
 FAL_LTX_PRO_ENDPOINT = os.environ.get("IVS_FAL_LTX_PRO_ENDPOINT", "lightricks/ltx-2.5/image-to-video/pro")
-FAL_MAX_I2V_SEGMENTS = int(os.environ.get("IVS_FAL_MAX_I2V_SEGMENTS", "6"))
+FAL_LTX_RESOLUTION = os.environ.get("IVS_FAL_I2V_RESOLUTION", "720p")  # Lowest enum supported by LTX-2.5 (output transcoded to 480p)
+FAL_MAX_I2V_SEGMENTS = int(os.environ.get("IVS_FAL_MAX_I2V_SEGMENTS", "3"))
 
 # Inference step budgets & speed/quality presets (tuned for interactive RTX A6000 editing)
 FLUX_STEPS = int(os.environ.get("IVS_FLUX_STEPS", "4"))
@@ -111,10 +113,9 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_
 # Default provider selections:
 # - If IVS_USE_MOCK=1 -> all mock
 # - Else GEMINI_API_KEY activates Gemini Flash-Lite (`gemini-3.5-flash-lite`) for Mode A Motion Agent
-#   (Gemini image-generation models have limit: 0 on Gemini's Free Tier, so Mode B Keyframes defaults to
-#   local GPU `flux2_klein` (~2s/edit, free) unless IVS_KEYFRAME_PROVIDER=gemini_image is explicitly set).
-# - FAL_KEY activates fal.ai (Wan 2.2 V2V + LTX-2.5 Multi-Keyframe I2V); unconfigured slots fall back
-#   to local GPU models on cuda:4–6 (all hot-swappable in the ⚙ modal).
+#   and Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) for Mode B Keyframe Gen/Edit.
+# - FAL_KEY activates fal.ai (Wan 2.2 V2V at 480p + LTX-2.5 Fast Multi-Keyframe I2V); unconfigured slots
+#   fall back to local GPU models (all hot-swappable in the ⚙ modal).
 _use_mock = os.environ.get("IVS_USE_MOCK", "0").lower() in ("1", "true", "yes")
 _has_gemini = bool(GEMINI_API_KEY)
 _has_fal = bool(FAL_KEY)
@@ -124,7 +125,7 @@ DEFAULT_MOTION_AGENT = os.environ.get(
 )
 DEFAULT_KEYFRAME_PROVIDER = os.environ.get(
     "IVS_KEYFRAME_PROVIDER",
-    "mock" if _use_mock else "flux2_klein",
+    "mock" if _use_mock else ("gemini_image" if _has_gemini else "flux2_klein"),
 )
 DEFAULT_V2V_PROVIDER = os.environ.get(
     "IVS_V2V_PROVIDER",

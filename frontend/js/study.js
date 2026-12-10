@@ -140,6 +140,8 @@ export function applyStudyConditionUI() {
     const directSelectors = [
       '#aPosX',
       '#aPosY',
+      '#aStart',
+      '#aEnd',
       '#aDelLayer',
       '#aPresets button',
       '#aStretch',

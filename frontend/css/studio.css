@@ -354,12 +354,14 @@ textarea{width:100%;resize:none;border:1px solid var(--line);border-radius:9px;p
 .ruler{isolation:auto}
 .trk-lane{border-bottom:1px solid var(--surface-2);cursor:pointer}
 .trk-lane.dim{opacity:.4}
-.bar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:color-mix(in srgb,var(--c) 38%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 70%,var(--surface))}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:color-mix(in srgb,var(--c) 38%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 70%,var(--surface));cursor:grab;touch-action:none}
+.bar:active{cursor:grabbing}
 .trk-lane.is-sel .bar{background:color-mix(in srgb,var(--c) 55%,var(--surface));border-color:color-mix(in srgb,var(--c) 85%,var(--ink))}
-.bar-hd{position:absolute;top:2px;bottom:2px;width:7px;cursor:ew-resize;border-radius:3px}
-.bar-hd.l{left:0}.bar-hd.r{right:0}
-.bar-hd::after{content:"";position:absolute;top:3px;bottom:3px;left:2px;width:3px;border-radius:2px;background:var(--surface);opacity:.9}
-.dia{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);border-radius:2px;background:color-mix(in srgb,var(--c) 60%,var(--ink));border:1.5px solid var(--surface);cursor:grab;z-index:1;touch-action:none}
+.bar-hd{position:absolute;top:-1px;bottom:-1px;width:12px;cursor:ew-resize;border-radius:4px;z-index:4;touch-action:none}
+.bar-hd.l{left:-5px}.bar-hd.r{right:-5px}
+.bar-hd::after{content:"";position:absolute;top:3px;bottom:3px;left:4px;width:4px;border-radius:2px;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 75%,var(--ink));opacity:.95}
+.bar-hd:hover::after{background:var(--select);border-color:var(--surface)}
+.dia{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(45deg);border-radius:2px;background:color-mix(in srgb,var(--c) 60%,var(--ink));border:1.5px solid var(--surface);cursor:grab;z-index:2;touch-action:none}
 .dia:hover{transform:rotate(45deg) scale(1.25)}
 .seg-hl{position:absolute;top:2px;bottom:2px;border:2px solid var(--select);border-radius:6px;pointer-events:none;background:rgba(43,105,224,.08)}
 .ph{position:absolute;top:0;bottom:0;width:0;z-index:2;pointer-events:none}

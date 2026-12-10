@@ -121,12 +121,23 @@ def _retime_and_concat_segments(
     return output_mp4
 
 
+def _fit_480p_dims(width: int, height: int) -> tuple[int, int]:
+    """Clamp output dimensions to 480p budget while preserving aspect ratio (even pixel dimensions)."""
+    w = max(2, int(width))
+    h = max(2, int(height))
+    short_side = min(w, h)
+    if short_side <= 480:
+        return media.ensure_even(w), media.ensure_even(h)
+    scale = 480.0 / float(short_side)
+    return media.ensure_even(int(round(w * scale))), media.ensure_even(int(round(h * scale)))
+
+
 class FalWanV2VProvider(V2VProvider):
     meta = ProviderMeta(
         id="fal_wan_v2v",
-        label="fal.ai · Wan 2.2 V2V (Cloud API)",
+        label="fal.ai · Wan 2.2 V2V 480p (Cloud API)",
         kind="api",
-        note=f"Endpoint: {config.FAL_WAN_V2V_ENDPOINT} · set FAL_KEY in .env (~$0.35–$0.50/clip). Directly honors Structure strength.",
+        note=f"Endpoint: {config.FAL_WAN_V2V_ENDPOINT} · default {config.FAL_WAN_V2V_RESOLUTION} (~$0.10–$0.25/clip). Directly honors Structure strength.",
     )
 
     @property
@@ -149,7 +160,14 @@ class FalWanV2VProvider(V2VProvider):
         import fal_client
 
         endpoint = os.environ.get("IVS_FAL_WAN_V2V_ENDPOINT", config.FAL_WAN_V2V_ENDPOINT)
-        on_progress(0.08, "Uploading motion clip to fal.ai", f"{input_video_path.name}")
+        resolution = os.environ.get("IVS_FAL_V2V_RESOLUTION", config.FAL_WAN_V2V_RESOLUTION)
+        in_info = media.probe_media(input_video_path)
+        clip_dur = float(in_info.get("duration") or scene.dur or 3.0)
+        # Match Wan 2.2 frame budget (4k+1 in [17, 81] @ 16 fps) so short clips never waste credits
+        raw_frames = int(round(clip_dur * 16.0))
+        num_frames = max(17, min(81, ((max(16, raw_frames) // 4) * 4) + 1))
+
+        on_progress(0.08, "Uploading motion clip to fal.ai", f"{input_video_path.name} · {resolution}")
         video_url = await fal_client.upload_file_async(str(input_video_path))
 
         # Map Studio's `structure_strength` (0=creative, 1=strict structure) to Wan `strength` (higher=more change)
@@ -161,6 +179,9 @@ class FalWanV2VProvider(V2VProvider):
         arguments: dict[str, Any] = {
             "video_url": video_url,
             "prompt": full_prompt,
+            "resolution": resolution,
+            "num_frames": num_frames,
+            "frames_per_second": 16,
             "strength": transform_strength,
             "seed": int(seed),
         }
@@ -171,14 +192,14 @@ class FalWanV2VProvider(V2VProvider):
             cls_name = type(update).__name__
             if cls_name == "Queued":
                 pos = getattr(update, "position", 0)
-                on_progress(0.18, "Queued on fal.ai", f"queue position {pos} · Wan 2.2 V2V")
+                on_progress(0.18, "Queued on fal.ai", f"queue position {pos} · Wan 2.2 V2V ({resolution})")
             elif cls_name == "InProgress":
                 prog_state["p"] = min(0.86, prog_state["p"] + 0.08)
                 logs = getattr(update, "logs", None) or []
                 msg = logs[-1].get("message", "") if logs and isinstance(logs[-1], dict) else "denoising on fal.ai GPU"
-                on_progress(prog_state["p"], "Rendering on fal.ai (Wan 2.2 V2V)", str(msg)[:80])
+                on_progress(prog_state["p"], f"Rendering on fal.ai (Wan 2.2 {resolution})", str(msg)[:80])
 
-        on_progress(0.16, "Submitting Wan 2.2 V2V job", f"strength {transform_strength} · seed {seed}")
+        on_progress(0.16, f"Submitting Wan 2.2 V2V ({resolution})", f"{num_frames}f · strength {transform_strength} · seed {seed}")
         result = await fal_client.subscribe_async(
             endpoint,
             arguments=arguments,
@@ -188,13 +209,21 @@ class FalWanV2VProvider(V2VProvider):
 
         out_url = _extract_video_url(result)
         on_progress(0.90, "Downloading rendered MP4", "saving to project renders")
+        out_w, out_h = _fit_480p_dims(scene.width, scene.height)
         with tempfile.TemporaryDirectory() as td:
             raw_mp4 = await _download_file(out_url, Path(td) / "fal_raw.mp4")
-            media.transcode_to_mp4(raw_mp4, output_mp4_path, width=scene.width, height=scene.height)
+            media.transcode_to_mp4(raw_mp4, output_mp4_path, width=out_w, height=out_h)
 
         info = media.probe_media(output_mp4_path)
-        on_progress(1.0, "Complete", f"fal.ai Wan 2.2 V2V · {info.get('width')}×{info.get('height')}")
-        return {"endpoint": endpoint, "strength": transform_strength, "quality": quality, **info}
+        on_progress(1.0, "Complete", f"fal.ai Wan 2.2 V2V ({resolution}) · {info.get('width')}×{info.get('height')}")
+        return {
+            "endpoint": endpoint,
+            "resolution": resolution,
+            "num_frames": num_frames,
+            "strength": transform_strength,
+            "quality": quality,
+            **info,
+        }
 
 
 class FalKlingV2VProvider(V2VProvider):
@@ -313,8 +342,10 @@ class FalLTX25I2VProvider(I2VProvider):
             if use_pro
             else os.environ.get("IVS_FAL_LTX_FAST_ENDPOINT", config.FAL_LTX_FAST_ENDPOINT)
         )
-        resolution = "1080p" if use_pro else "720p"
+        # LTX-2.5 lowest valid API enum is "720p"; final stitched MP4 is clamped to 480p for fast playback
+        resolution = "1080p" if use_pro else os.environ.get("IVS_FAL_I2V_RESOLUTION", config.FAL_LTX_RESOLUTION)
         ar = _closest_ar(width, height)
+        out_w, out_h = _fit_480p_dims(width, height)
 
         on_progress(0.05, f"Uploading {len(selected)} keyframes to fal.ai", f"LTX-2.5 {'Pro' if use_pro else 'Fast'} · {resolution}")
         uploaded_urls: list[str] = []
@@ -384,8 +415,8 @@ class FalLTX25I2VProvider(I2VProvider):
                 seg_mp4 = await _download_file(seg_url, td_path / f"seg_{s_idx:02d}.mp4")
                 seg_files.append((seg_mp4, seg_dur))
 
-            on_progress(0.90, "Stitching timed storyboard beats", f"{len(seg_files)} segment(s) → {dur:.1f}s MP4")
-            _retime_and_concat_segments(seg_files, output_mp4_path, width=width, height=height, fps=max(16, min(24, fps)))
+            on_progress(0.90, "Stitching timed storyboard beats", f"{len(seg_files)} segment(s) → {dur:.1f}s MP4 (480p)")
+            _retime_and_concat_segments(seg_files, output_mp4_path, width=out_w, height=out_h, fps=max(16, min(24, fps)))
 
         info = media.probe_media(output_mp4_path)
         on_progress(1.0, "Complete", f"fal.ai LTX-2.5 · {len(seg_files)} beat(s)")
