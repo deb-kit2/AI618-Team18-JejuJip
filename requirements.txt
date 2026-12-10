@@ -1,0 +1,32 @@
+# Core Backend & Media Processing (requires system `ffmpeg` / `ffprobe`)
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+httpx
+numpy
+pillow
+opencv-python-headless
+
+# Cloud AI Providers (Gemini Flash-Lite, Nano Banana 2 Lite, fal.ai Wan 2.2 / Kling / LTX-2.5)
+google-genai
+fal-client
+# Optional alternative LLM providers (selectable in Settings if API keys are set)
+anthropic
+openai
+
+# Local GPU Fallback / Sanity-Check Stack (Qwen2.5-Coder, FLUX.2-klein, Wan2.1-VACE)
+torch
+diffusers
+transformers
+accelerate
+huggingface-hub
+safetensors
+ftfy
+sentencepiece
+
+# Study Analysis, Figure Generation & Automated Testing
+matplotlib
+scipy
+pytest
+playwright
