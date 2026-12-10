@@ -49,7 +49,7 @@ Given a user's edit request and a summary of existing layers, output ONLY a comp
     }
   ],
   "update_layers": [
-    {"id": "existing_layer_id", "box": {"x": 20, "y": 20, "w": 18, "h": 18}, "props": {"speed": 1.4, "preset": "bounce"}}
+    {"id": "existing_layer_id", "start": 0.4, "end": 4.2, "box": {"x": 20, "y": 20, "w": 18, "h": 18}, "path": [[16, 64], [34, 14], [64, 12], [82, 34]], "props": {"speed": 1.0, "preset": "float", "easing": "out"}}
   ],
   "remove_layer_ids": []
 }
@@ -203,7 +203,10 @@ def _brief_scene(scene: MotionSceneState) -> dict[str, Any]:
                 "start": l.start,
                 "end": l.end,
                 "box": l.box.model_dump(),
+                "path": l.path,
                 "preset": l.props.preset,
+                "easing": l.props.easing,
+                "bez": l.props.bez,
                 "speed": l.props.speed,
                 "shape": l.style.shape,
             }
@@ -268,16 +271,28 @@ def _build_layer_from_dict(item: dict[str, Any], dur: float, prev: MotionLayer |
         cx, cy = box.x + box.w / 2, box.y + box.h / 2
         path = [[cx, cy], [cx, cy], [cx, cy], [cx, cy]]
 
-    rp = {**(prev.props.model_dump() if prev else {}), **_clean_dict(item.get("props"))}
+    easing_defaults = {
+        "linear": [0.0, 0.0, 1.0, 1.0],
+        "in": [0.42, 0.0, 1.0, 1.0],
+        "out": [0.0, 0.0, 0.58, 1.0],
+        "inout": [0.42, 0.0, 0.58, 1.0],
+    }
+    raw_props_patch = _clean_dict(item.get("props"))
+    rp = {**(prev.props.model_dump() if prev else {}), **raw_props_patch}
     preset = rp.get("preset") or "none"
     if preset not in VALID_PRESETS:
         preset = "none"
     easing = rp.get("easing") or "inout"
     if easing not in VALID_EASINGS:
         easing = "inout"
-    bez = rp.get("bez")
+    bez = raw_props_patch.get("bez")
     if not (isinstance(bez, list) and len(bez) == 4 and all(x is not None for x in bez)):
-        bez = [0.42, 0.0, 0.58, 1.0]
+        if "easing" in raw_props_patch and easing in easing_defaults:
+            bez = easing_defaults[easing]
+        elif prev and isinstance(prev.props.bez, list) and len(prev.props.bez) == 4:
+            bez = prev.props.bez
+        else:
+            bez = easing_defaults.get(easing, [0.42, 0.0, 0.58, 1.0])
 
     props = MotionLayerProps(
         stretch=max(0.5, min(2.0, _num(rp.get("stretch"), 1.0))),
@@ -311,8 +326,10 @@ def _build_layer_from_dict(item: dict[str, Any], dur: float, prev: MotionLayer |
     raw_base = item.get("base")
     if isinstance(raw_base, list) and len(raw_base) >= 2 and all(x is not None for x in raw_base):
         base = sorted(max(start, min(end, _num(x, start))) for x in raw_base)
-    elif prev and prev.base:
-        base = prev.base
+    elif prev and prev.base and len(prev.base) >= 2:
+        old_span = max(0.05, prev.end - prev.start)
+        new_span = max(0.05, end - start)
+        base = [round(start + max(0.0, min(1.0, (b - prev.start) / old_span)) * new_span, 2) for b in prev.base]
     else:
         base = [start, round((start + end) / 2, 2), end]
 

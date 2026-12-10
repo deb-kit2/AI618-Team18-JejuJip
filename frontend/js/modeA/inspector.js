@@ -20,6 +20,8 @@ export function syncPosInputs() {
   if (!L) return;
   if (document.activeElement !== $('#aPosX')) $('#aPosX').value = (L.box.x + L.box.w / 2).toFixed(1);
   if (document.activeElement !== $('#aPosY')) $('#aPosY').value = (L.box.y + L.box.h / 2).toFixed(1);
+  if ($('#aStart') && document.activeElement !== $('#aStart')) $('#aStart').value = L.start.toFixed(2);
+  if ($('#aEnd') && document.activeElement !== $('#aEnd')) $('#aEnd').value = L.end.toFixed(2);
 }
 
 export function drawEasingCurve() {
@@ -263,6 +265,36 @@ export function bindModeAInspectorEvents(onNeedFullRefresh) {
   };
   bindPos('#aPosX', 'x');
   bindPos('#aPosY', 'y');
+
+  const bindTime = (id, edge) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('focus', beginEdit);
+    el.addEventListener('change', () => {
+      beginEdit();
+      const sc = sceneA();
+      const L = selLayer();
+      const v = +el.value;
+      if (!Number.isFinite(v) || !L || !sc) return;
+      const oldStart = L.start;
+      const oldEnd = L.end;
+      if (edge === 'start') L.start = +clamp(v, 0, L.end - 0.2).toFixed(2);
+      else L.end = +clamp(v, L.start + 0.2, sc.dur).toFixed(2);
+      const oldSpan = Math.max(0.05, oldEnd - oldStart);
+      const newSpan = Math.max(0.05, L.end - L.start);
+      L.base = (Array.isArray(L.base) && L.base.length >= 2 ? L.base : [oldStart, oldEnd]).map((b) =>
+        +(L.start + clamp((b - oldStart) / oldSpan, 0, 1) * newSpan).toFixed(2)
+      );
+      commitEdit();
+      syncPosInputs();
+      renderModeAFrame(store.ui.motion.t);
+      updateAOverlay();
+      notify('left');
+      notify('timeline');
+    });
+  };
+  bindTime('#aStart', 'start');
+  bindTime('#aEnd', 'end');
 
   $('#aFillColor').addEventListener('input', (e) => {
     beginEdit();

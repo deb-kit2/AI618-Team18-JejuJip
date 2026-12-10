@@ -283,36 +283,136 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
     tgt.addEventListener('pointercancel', up);
   }
 
+  function rescaleBase(L, oldStart, oldEnd, newStart, newEnd) {
+    const oldSpan = Math.max(0.05, oldEnd - oldStart);
+    const newSpan = Math.max(0.05, newEnd - newStart);
+    if (!Array.isArray(L.base) || L.base.length < 2) {
+      L.base = [newStart, +((newStart + newEnd) / 2).toFixed(2), newEnd];
+      return;
+    }
+    L.base = L.base.map((b) => {
+      const frac = clamp((b - oldStart) / oldSpan, 0, 1);
+      return +(newStart + frac * newSpan).toFixed(2);
+    });
+  }
+
+  function syncTrackDOM(lane, L) {
+    const bar = $('.bar', lane);
+    if (bar) {
+      const leftPx = t2x(L.start);
+      bar.style.left = leftPx + 'px';
+      bar.style.width = Math.max(12, t2x(L.end) - leftPx) + 'px';
+    }
+    const keys = layerKeys(L);
+    $$('.dia', lane).forEach((el, idx) => {
+      if (idx < keys.length) {
+        el.style.left = t2x(keys[idx]) + 'px';
+        el.title = `${L.name} · ${keys[idx].toFixed(2)} s`;
+      }
+    });
+    if (store.ui.motion.sel === L.id) {
+      if ($('#aStart') && document.activeElement !== $('#aStart')) $('#aStart').value = L.start.toFixed(2);
+      if ($('#aEnd') && document.activeElement !== $('#aEnd')) $('#aEnd').value = L.end.toFixed(2);
+    }
+  }
+
   function dragTrim(e) {
     const hd = e.target;
     const edge = hd.dataset.trim;
     const sc = sceneA();
     const L = sc.layers.find((l) => l.id === hd.dataset.id);
     if (!L) return;
+    if (L.locked) {
+      toast(`${L.name} is locked.`);
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     const lane = hd.closest('.trk-lane');
     const R = lane.getBoundingClientRect();
+    const needSelect = store.ui.motion.sel !== L.id;
     beginEdit();
     hd.setPointerCapture(e.pointerId);
     const mv = (ev) => {
       const t = x2t(ev.clientX - R.left);
+      const prevStart = L.start;
+      const prevEnd = L.end;
       if (edge === 'start') L.start = +clamp(t, 0, L.end - 0.2).toFixed(2);
       else L.end = +clamp(t, L.start + 0.2, sc.dur).toFixed(2);
+      rescaleBase(L, prevStart, prevEnd, L.start, L.end);
+      syncTrackDOM(lane, L);
       renderModeAFrame(store.ui.motion.t);
-      buildTimeline();
+      updateAOverlay();
     };
     const up = () => {
       hd.removeEventListener('pointermove', mv);
       hd.removeEventListener('pointerup', up);
       hd.removeEventListener('pointercancel', up);
       commitEdit();
+      if (needSelect) onSelectLayer(L.id);
+      buildTimeline();
       notify('left');
       notify('inspector');
     };
     hd.addEventListener('pointermove', mv);
     hd.addEventListener('pointerup', up);
     hd.addEventListener('pointercancel', up);
+  }
+
+  function dragBarMove(e) {
+    const bar = e.target.closest('.bar');
+    if (!bar) return;
+    const sc = sceneA();
+    const L = sc.layers.find((l) => l.id === bar.dataset.id);
+    if (!L) return;
+    if (L.locked) {
+      toast(`${L.name} is locked.`);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const lane = bar.closest('.trk-lane');
+    const R = lane.getBoundingClientRect();
+    const sx = e.clientX;
+    const start0 = L.start;
+    const end0 = L.end;
+    const span = end0 - start0;
+    const pps = Math.max(1, LW - 2 * PAD) / Math.max(0.1, sc.dur);
+    let moved = false;
+    beginEdit();
+    bar.setPointerCapture(e.pointerId);
+    const mv = (ev) => {
+      if (Math.abs(ev.clientX - sx) > 3) moved = true;
+      if (!moved) return;
+      const dt = (ev.clientX - sx) / pps;
+      const prevStart = L.start;
+      const prevEnd = L.end;
+      const ns = +clamp(start0 + dt, 0, sc.dur - span).toFixed(2);
+      L.start = ns;
+      L.end = +(ns + span).toFixed(2);
+      rescaleBase(L, prevStart, prevEnd, L.start, L.end);
+      syncTrackDOM(lane, L);
+      renderModeAFrame(store.ui.motion.t);
+      updateAOverlay();
+    };
+    const up = (ev) => {
+      bar.removeEventListener('pointermove', mv);
+      bar.removeEventListener('pointerup', up);
+      bar.removeEventListener('pointercancel', up);
+      if (moved) {
+        commitEdit();
+        buildTimeline();
+        notify('left');
+        notify('inspector');
+      } else {
+        cancelEdit();
+        onSeek(x2t(ev.clientX - R.left));
+        onSelectLayer(L.id);
+      }
+    };
+    bar.addEventListener('pointermove', mv);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
   }
 
   function dragAnchor(e) {
@@ -359,13 +459,14 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
     const t = e.target;
     if (t.closest('#ruler') || t.closest('.ph-badge')) return scrub(e);
     if (isBaseline()) {
-      if (t.dataset.trim || t.classList.contains('dia') || t.classList.contains('adia')) {
+      if (t.dataset.trim || t.classList.contains('dia') || t.classList.contains('adia') || t.closest('.bar')) {
         toast('Direct timeline editing is locked in Baseline condition — use the AI prompt bar.');
       }
       return;
     }
     if (t.dataset.trim) return dragTrim(e);
     if (t.classList.contains('dia')) return dragDia(e);
+    if (t.closest('.bar')) return dragBarMove(e);
     if (t.classList.contains('adia')) return dragAnchor(e);
   });
 

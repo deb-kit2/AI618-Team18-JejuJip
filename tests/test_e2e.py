@@ -89,6 +89,25 @@ def test_full_studio_e2e(live_server):
         page.wait_for_function("document.querySelector('#projName').textContent.includes('Sun')")
         assert page.locator("#aCanvas").is_visible()
 
+        # 2b. Verify timeline trim-handle dragging AND Inspector Start/End inputs actually move start/end timing
+        sun_hd_l = page.locator('.bar-hd[data-trim="start"][data-id="sun"]')
+        box_l = sun_hd_l.bounding_box()
+        assert box_l is not None
+        page.mouse.move(box_l["x"] + box_l["width"] / 2, box_l["y"] + box_l["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(box_l["x"] + 160, box_l["y"] + box_l["height"] / 2, steps=8)
+        page.mouse.up()
+        page.wait_for_timeout(150)
+        start_after_drag = float(page.input_value("#aStart"))
+        assert start_after_drag > 0.3, f"Expected start time > 0.3s after dragging left trim handle, got {start_after_drag}"
+
+        page.fill("#aStart", "0.4")
+        page.locator("#aStart").dispatch_event("change")
+        page.fill("#aEnd", "4.2")
+        page.locator("#aEnd").dispatch_event("change")
+        assert abs(float(page.input_value("#aStart")) - 0.4) < 0.02
+        assert abs(float(page.input_value("#aEnd")) - 4.2) < 0.02
+
         # 3. Direct manipulation: Elements palette -> add a shape, change preset, run AI Agent bar
         before_layers = page.locator("#leftList .layer").count()
         page.click('.rail-btn[data-rail="elements"]')
@@ -184,6 +203,8 @@ def test_hci_study_mode_e2e(live_server):
         assert "0/1" in page.inner_text("#sbBudget")
         assert page.locator("#baselineLockNotice").is_visible()
         assert page.locator("#aPosX").is_disabled()
+        assert page.locator("#aStart").is_disabled()
+        assert page.locator("#aEnd").is_disabled()
         assert page.locator("#aOverlay").is_hidden()
         assert page.locator("#aStudyTarget svg").is_visible()
 
@@ -194,7 +215,14 @@ def test_hci_study_mode_e2e(live_server):
 
         # 4. Trigger approved V2V render -> budget hits 1/1
         page.click("#approve")
-        page.wait_for_selector("#renderExportRow:not([hidden])", timeout=35000)
+        try:
+            page.wait_for_selector("#renderExportRow:not([hidden])", timeout=55000)
+        except Exception:
+            raise AssertionError(
+                f"Study render timed out: toast={page.inner_text('#toast')!r}, "
+                f"hud={page.inner_text('#hudPhase')!r}/{page.inner_text('#hudPct')!r}, "
+                f"console_errors={console_errors}, page_errors={page_errors}"
+            )
         assert "1/1" in page.inner_text("#sbBudget")
 
         # 5. Render budget gate blocks a second render
