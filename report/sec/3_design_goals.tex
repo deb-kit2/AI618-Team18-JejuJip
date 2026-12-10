@@ -1,0 +1,10 @@
+\section{Design Goals}
+\label{sec:goals}
+
+Based on the five problems from prior work (Section~\ref{sec:intro}), we set four clear design goals:
+\begin{itemize}
+    \item \textbf{DG1: Edit fast previews first (F1, F4).} Keep motion and timing edits fast (real-time canvas playback or 2\,s image edits) with full undo and redo, separate from slow video rendering.
+    \item \textbf{DG2: Combine text help with direct tools (F2, F3).} Let an AI agent draft or adjust scenes from plain text so users avoid a blank canvas, while direct handles on the stage let them fix paths, timing, and regions without guessing words.
+    \item \textbf{DG3: Require explicit render approval (F4, F5).} Show how many edits were made since the last render, let users compare source previews with past renders, and expose simple fidelity sliders before spending a render.
+    \item \textbf{DG4: Support two routes and swappable models (F1, F5).} Offer \modea for exact paths and explainers and \modeb for realistic characters and story beats, with a backend that swaps cleanly between cloud APIs and local models.
+\end{itemize}

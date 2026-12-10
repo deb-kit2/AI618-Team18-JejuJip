@@ -1,0 +1,27 @@
+\section{Introduction}
+\label{sec:intro}
+
+Short animated clips (3 to 8\,s) are useful for social intros, title cards, teaching slides, and indie hobby projects. Yet beginners still struggle to make objects move along an exact path with the right timing. Expert animation tools like After Effects or Blender give precise control, but they take too much skill and time to learn~\cite{liu2025logomotion,hu2026previzwhiz}. On the other hand, prompt-only AI video tools are easy to start with, but users get stuck guessing prompts and waiting for full video renders every time they want a small change~\cite{tseng2024keyframer,huh2025videodiff}.
+
+Prior HCI research points to five common problems for novice creators~\cite{liu2025logomotion,tseng2024keyframer,huh2025videodiff,cao2025compositional,shi2026notational,hu2026previzwhiz}:
+\begin{enumerate}
+    \item \textbf{Steep learning curve (F1):} Pro animation tools assume experience with rigging, curves, and compositing~\cite{liu2025logomotion,hu2026previzwhiz}.
+    \item \textbf{Blank-canvas block (F2):} Beginners often do not know how to build an editable scene from scratch~\cite{cao2025compositional}.
+    \item \textbf{Prompting trap (F3):} Plain text is vague when describing curved paths, speed changes, or exact timing~\cite{tseng2024keyframer,shi2026notational}.
+    \item \textbf{Slow and costly checks (F4):} Full video renders take time and are hard to compare side by side~\cite{huh2025videodiff}.
+    \item \textbf{Uncertain final renders (F5):} Even with good input, users do not know if the video model will keep their edited motion.
+\end{enumerate}
+
+We study a focused question: \emph{How can beginners check and fix motion before rendering, and still keep that motion in realistic AI video?} We break this down into three research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Motion accuracy):} Do editable motion or keyframe previews help users match their intended path and timing better than prompting?
+    \item \textbf{RQ2 (Editing effort):} Does editing previews first reduce full video renders, task time, and workload (NASA-TLX)?
+    \item \textbf{RQ3 (Control and usability):} Does direct editing improve creativity support (CSI), feeling of control and ownership, and usability (SUS)?
+\end{itemize}
+
+Following Wobbrock and Kientz~\cite{wobbrock2016research}, we make three contributions:
+\begin{enumerate}
+    \item \textbf{Working Tool (\sys):} A web app with two editable preview routes (\modea motion graphics $\rightarrow$ V2V and \modeb realistic keyframes $\rightarrow$ I2V), one shared approval gate, and swappable cloud and local AI models (\url{https://github.com/deb-kit2/AI618-Team18-JejuJip}).
+    \item \textbf{Built-in Study Mode and Evaluation:} A counterbalanced within-subject evaluation comparing direct visual editing against a matched prompt-only baseline across controlled tasks (\textbf{T1a/T1b}), creative authoring (\textbf{T2}), and a \modeb pilot (\textbf{B1}).
+    \item \textbf{Design Lessons:} Practical lessons on combining AI prompts with direct canvas tools, gating costly renders, and helping novices recover when a video model drifts.
+\end{enumerate}

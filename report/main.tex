@@ -1,0 +1,59 @@
+% AI618 HCI Term Project Final Report (CVPR Two-Column Format, <= 6 pages excl. References & Appendix)
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[pagenumbers]{cvpr}
+
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{AI618}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE
+\title{Human-Friendly Motion Graphics and Asset Tool:\\
+Editability Before Realism for Novice Generative Video Authoring}
+
+%%%%%%%%% AUTHORS (Team 18: Jeju-jip)
+\author{
+Debjyoti Mondal \quad Jaehyuk Kim \quad Jungwoo Park \quad Junhyeong Park\\
+Graduate School of AI, KAIST $\cdot$ Team 18 Jeju-jip (AI618)\\
+{\tt\small \{deb-kit2, junhyeong.park.ai, jungwoopark01, waewae1\}@kaist.ac.kr}\\
+{\small \url{https://github.com/deb-kit2/AI618-Team18-JejuJip}}
+}
+
+\begin{document}
+
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\begin{center}
+    \vspace{-1.4em}
+    \includegraphics[width=\textwidth]{figs/fig1_teaser.pdf}
+    \captionof{figure}{\textbf{Editability before realism in our Human-Friendly Motion Graphics and Asset Tool.} Novice creators edit simple, fast previews before generating realistic video. They can use \textbf{Mode~A} (2D motion graphics and code scenes $\rightarrow$ V2V) or \textbf{Mode~B} (realistic keyframes with time anchors $\rightarrow$ I2V). Both routes share one \textbf{Approve \& Render} step.}
+    \label{fig:teaser}
+    \vspace{0.5em}
+\end{center}%
+}]
+
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related_work}
+\input{sec/3_design_goals}
+\input{sec/4_system}
+\input{sec/5_evaluation}
+\input{sec/6_discussion}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\clearpage
+\appendix
+\input{sec/X_appendix}
+
+\end{document}

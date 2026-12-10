@@ -29,13 +29,13 @@ else
   fi
 
   if [[ "$HAS_GEMINI" -eq 1 ]]; then
-    AGENT_SUMMARY="Mode A: Gemini Flash-Lite (API) | Mode B Keyframes: Local FLUX.2-klein-4B (cuda:5; Gemini Image available in ⚙)"
+    AGENT_SUMMARY="Mode A: Gemini 3.5 Flash-Lite | Mode B Keyframes: Nano Banana 2 Lite (gemini-3.1-flash-lite-image)"
   else
     AGENT_SUMMARY="Local GPU (cuda:4 Qwen2.5-Coder-7B, cuda:5 FLUX.2-klein-4B)"
   fi
 
   if [[ "$HAS_FAL" -eq 1 ]]; then
-    VIDEO_SUMMARY="fal.ai Cloud (Wan 2.2 V2V / Kling Pro V2V + LTX-2.5 I2V)"
+    VIDEO_SUMMARY="fal.ai Cloud (Wan 2.2 V2V 480p / Kling Pro V2V + LTX-2.5 Fast I2V)"
   else
     VIDEO_SUMMARY="Local GPU (cuda:6 Wan2.1-VACE-1.3B)"
   fi

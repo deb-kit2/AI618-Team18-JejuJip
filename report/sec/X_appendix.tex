@@ -1,0 +1,140 @@
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+\section*{Appendix}
+\label{sec:appendix}
+
+\section{Study Task Materials}
+\label{app:tasks}
+
+All four study tasks are built directly into our app's \textbf{Study} menu. Both \textbf{T1a} and \textbf{T1b} enforce a shared limit of \textbf{3 full renders} and show the same live green \emph{Target Path and Target Ghost} guide in both \base and \ours conditions.
+
+\begin{itemize}
+    \item \textbf{T1a (Controlled Edit A: Rising Sun Arc, 5.0\,s, Mode~A):}
+    \emph{Brief:} ``Fix the 5-second clip so the golden Sun rises from the lower-left horizon ($x{=}16\%, y{=}64\%$) at $t{=}0.4\text{\,s}$, arcs over the top-center sky ($y{=}16\%$), and lands at the upper-right ($x{=}82\%, y{=}34\%$) by $t{=}4.2\text{\,s}$ with an ease-out finish.''\\
+    \emph{Starting error:} Sun runs from $t{=}1.4\text{\,s}$ to $3.2\text{\,s}$ on a flat low curve $[(30,62),(44,62),(58,56),(68,58)]$ with linear easing and the \emph{Bounce} preset.\\
+    \emph{Target:} Curve $[(16,64),(34,14),(64,12),(82,34)]$, $t \in [0.4, 4.2]\text{\,s}$, \emph{ease-out} $[0,0,0.58,1]$, preset \emph{Float}. Success requires Path RMSE $\le 8.5\%$ and average timing error $\le 0.50\text{\,s}$.
+
+    \item \textbf{T1b (Controlled Edit B: Sky Lantern Drift, 5.0\,s, Mode~A):}
+    \emph{Brief:} ``Fix the 5-second clip so the glowing Lantern starts at the lower-right shore ($x{=}82\%, y{=}68\%$) at $t{=}0.6\text{\,s}$, sweeps upward in an S-curve toward the upper-left moon ($x{=}18\%, y{=}22\%$) by $t{=}4.4\text{\,s}$ with an ease-in-out drift.''\\
+    \emph{Starting error:} Lantern runs from $t{=}1.6\text{\,s}$ to $3.4\text{\,s}$ on $[(70,62),(56,60),(46,56),(38,52)]$, linear easing, preset \emph{Spin}.\\
+    \emph{Target:} Curve $[(82,68),(66,26),(40,56),(18,22)]$, $t \in [0.6, 4.4]\text{\,s}$, \emph{ease-in-out} $[0.42,0,0.58,1]$, preset \emph{Float}.
+
+    \item \textbf{T2 (Creative Authoring: Solar Energy Explainer, 6.0\,s, Mode~A):}
+    \emph{Brief:} ``Make a 6-second animated explainer showing how sunlight hits a solar panel and charges a glowing battery, with a clear title card and directed light motion.'' Starts with Sunlight, Solar Panel, Battery, and Title layers.
+
+    \item \textbf{B1 (Mode~B Keyframe Pilot, 5.0\,s, Mode~B):}
+    \emph{Brief:} ``Revise the 4-keyframe autumn walk storyboard before rendering I2V. Move a subject or edit one garment region on Frame~3, adjust time anchors to hold longer on the family beat (or add an in-between frame), check the crossfade draft, and approve the LTX-2.5 I2V render.''
+\end{itemize}
+
+\section{Standardized Post-Trial Questionnaires}
+\label{app:survey}
+
+When participants click \textbf{Finish \& Survey} in the Study Banner, they fill out four standard scales inside the browser (Figure~\ref{fig:apparatus}b):
+
+\begin{enumerate}
+    \item \textbf{NASA-TLX (Raw, 6 items, 0 to 100 in steps of 5)~\cite{hart1988nasatlx}:} Mental Demand, Physical Demand, Temporal Demand, Performance (0 = Perfect, 100 = Failure), Effort, and Frustration.
+    \item \textbf{Creativity Support Index (CSI, 4 core items, 1 to 7)~\cite{cherry2014csi}:} \emph{Enjoyment} (``I enjoyed using this tool for this task''), \emph{Exploration} (``It was easy to explore different motion ideas''), \emph{Expressiveness} (``I could express the exact motion I intended''), and \emph{Results Worth Effort} (``The output video was worth the effort spent'').
+    \item \textbf{Control and Ownership (1 to 7):} ``I felt in direct control over the motion and timing'' and ``The final clip feels like my own creative work.''
+    \item \textbf{System Usability Scale (SUS, 10 items, 1 to 5)~\cite{brooke1996sus}:} Standard 10-item alternating scale scored 0 to 100 as $2.5 \sum_{i=1}^{10} s_i$, with $s_i = x_i - 1$ for odd items and $5 - x_i$ for even items.
+\end{enumerate}
+
+\section{Debriefing Interview Guide}
+\label{app:interview}
+
+After finishing all trials, each participant joins a 5 to 10 minute interview with five guiding questions:
+\begin{enumerate}
+    \item \textbf{Comparing conditions:} ``How did fixing the motion feel with prompts alone versus direct editing? What was easiest or hardest in each?''
+    \item \textbf{Motion drift:} ``Did the preview or final video ever drift away from what you wanted? Why do you think that happened?''
+    \item \textbf{Recovery:} ``When something looked wrong, how did you fix it? Did you edit the preview, tune structure strength, or change your prompt?''
+    \item \textbf{Approval gate:} ``How did the fast preview and explicit \emph{Approve \& Render} step change when you decided to render?''
+    \item \textbf{Choosing a route (for B1):} ``When would you pick \modea (motion graphics $\rightarrow$ V2V) versus \modeb (keyframes $\rightarrow$ I2V) in your own work?''
+\end{enumerate}
+
+\section{Sanity-Check Benchmarks and Study Apparatus}
+\label{app:bench}
+
+Before running participant sessions with cloud Gemini and LTX-2.5 models, we ran local sanity checks with open-weight models on workstation GPUs and verified live Gemini Flash-Lite response times. Table~\ref{tab:bench} reports warm runtimes before and after our quality and speed tuning. Figure~\ref{fig:apparatus} shows the live Study Mode interface.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Measured latency benchmarks from cloud checks and local GPU sanity checks.} Adding soft-masked region editing and background-filled subject moves fixed color bleed and duplication in \texttt{FLUX.2-klein-4B}. Adding fast and balanced speed presets in \texttt{Wan2.1-VACE-1.3B} cut local 5\,s V2V time by 9.6$\times$ and 4\,s I2V time by 9.0$\times$.}
+\label{tab:bench}
+\scriptsize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Slot / Task} & \textbf{Model (Cloud / Local)} & \textbf{Before Tuning} & \textbf{After Tuning / Active Setup} & \textbf{Measured Time} \\
+\midrule
+\modea Agent (JSON edit) & \texttt{gemini-3.5-flash-lite} (Cloud) & -- & Compact JSON patch & \textbf{2.07--2.17\,s} \\
+\modea Agent (To Code)   & \texttt{gemini-3.5-flash-lite} (Cloud) & -- & Sandboxed Canvas code (7.2\,kB) & \textbf{7.08\,s} \\
+\modeb Keyframe (Region) & Nano Banana 2 Lite (Cloud) & -- & Soft Gaussian mask (local only) & \textbf{6.55\,s} \\
+\modea V2V (480p clip)   & Wan~2.2 V2V (Cloud) & -- & 480p, matched frame count & 138.5\,s \\
+\modeb I2V (1 beat)      & LTX-2.5 Fast (Cloud) & -- & Start/end beat, 480p output & \textbf{41.6\,s} \\
+\midrule
+\modea Agent (JSON edit) & \texttt{Qwen2.5-Coder-7B} (Local GPU) & 5.06\,s (null-field bug) & Greedy patch with repair & 6.46\,s \\
+\modea Agent (Compose)   & \texttt{Qwen2.5-Coder-7B} (Local GPU) & 24.55\,s (5 layers) & Compact 4-layer compose & 19.60\,s \\
+\midrule
+\modeb Keyframe (T2I)         & \texttt{FLUX.2-klein-4B} (Local GPU) & 4 steps, 960$\times$540 & 4 steps, 960$\times$540 & \textbf{1.44\,s} \\
+\modeb Keyframe (Region Edit) & \texttt{FLUX.2-klein-4B} (Local GPU) & 2.97\,s (color bleed) & Soft Gaussian mask (local only) & \textbf{2.34\,s} \\
+\modeb Keyframe (Subject Move)& \texttt{FLUX.2-klein-4B} (Local GPU) & 3.04\,s (duplication) & Background fill + smooth blend & \textbf{2.14\,s} \\
+\modeb Keyframe (In-Between)  & \texttt{FLUX.2-klein-4B} (Local GPU) & Multi-ref (prev + next) & Multi-ref (prev + next) & 2.99\,s \\
+\midrule
+\modea V2V (5\,s clip) & \texttt{Wan2.1-VACE-1.3B} (Local GPU) & 832$\times$480, 25 st (271.3\,s) & \emph{Fast} (576$\times$320) / \emph{Bal.} (640$\times$368) & \textbf{28.2\,s} / 88.9\,s \\
+\modeb I2V (4\,s clip) & \texttt{Wan2.1-VACE-1.3B} (Local GPU) & 832$\times$480, 25 st (199.0\,s) & \emph{Fast} preset (multi-anchor) & \textbf{22.2\,s} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/figA1_study_apparatus.png}
+    \caption{\textbf{Built-in HCI Study Mode interface.} \textbf{(a)}~Active \base trial (\textbf{T1a}) showing the study banner (condition, participant ID, timer, render budget), locked controls notice, and live green \emph{Target Path and Target Ghost} guide. \textbf{(b)}~Post-trial survey modal showing live T1 Path RMSE and Timing Error alongside NASA-TLX, CSI, Control/Ownership, and the 10-item SUS.}
+    \label{fig:apparatus}
+\end{figure*}
+
+\section{Extended Study Tables}
+\label{app:extended}
+
+Tables~\ref{tab:perpart} and~\ref{tab:subscales} hold the per-participant trial summary and detailed NASA-TLX / CSI subscale breakdown exported from our Study Mode CSV logs.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Per-participant trial summary template.} Populated from exported Study Mode CSV logs.}
+\label{tab:perpart}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{Part.} & \textbf{Order} & \textbf{Task} & \textbf{Cond.} & \textbf{Time (s)} & \textbf{Renders} & \textbf{Edits/AI} & \textbf{RMSE (\%)} & \textbf{Time Err (s)} & \textbf{TLX} & \textbf{SUS} \\
+\midrule
+\TODO{P01} & AB & T1a & Baseline & -- & --/3 & 0/-- & -- & -- & -- & -- \\
+\TODO{P01} & AB & T1b & Ours     & -- & --/3 & --/-- & -- & -- & -- & -- \\
+\multicolumn{11}{c}{\emph{\TODO{Add remaining participant rows P01--P12 across T1, T2, and B1 after the study.}}} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Detailed NASA-TLX and CSI subscale breakdown template.}}
+\label{tab:subscales}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Subscale} & \textbf{\base} $M\,(SD)$ & \textbf{\ours} $M\,(SD)$ & \textbf{$p$ ($d_z$)} \\
+\midrule
+TLX Mental Demand (0--100)       & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+TLX Physical Demand (0--100)     & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+TLX Temporal Demand (0--100)     & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+TLX Performance (0--100)         & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+TLX Effort (0--100)              & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+TLX Frustration (0--100)         & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+\midrule
+CSI Enjoyment (1--7)             & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+CSI Exploration (1--7)           & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+CSI Expressiveness (1--7)        & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+CSI Results Worth Effort (1--7)  & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} \\
+\bottomrule
+\end{tabular}}
+\end{table}

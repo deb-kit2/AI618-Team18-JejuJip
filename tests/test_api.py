@@ -468,6 +468,7 @@ def test_fal_video_providers(tmp_path, monkeypatch):
     assert out_wan.exists()
     assert meta_wan["width"] == 320 and meta_wan["height"] == 180
     assert sub_calls[0][0] == fal_video.config.FAL_WAN_V2V_ENDPOINT
+    assert sub_calls[0][1]["resolution"] == "480p"
     assert sub_calls[0][1]["strength"] == pytest.approx(0.51, abs=0.02)
     assert sub_calls[0][1]["seed"] == 42
     assert progress_events[-1] == 1.0

@@ -1,0 +1,91 @@
+\section{System: Interactive Video Studio}
+\label{sec:system}
+
+We built \sys as a web app with a Python FastAPI backend and a modular JavaScript frontend. Figure~\ref{fig:interface} shows the workspace in both \modea and \modeb.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.97\textwidth]{figs/fig2_interface.png}
+    \caption{\textbf{The \sys workspace across both routes.} \textbf{(a)~\modea:} \textcircled{\scriptsize 1}~Mode~A/B switcher; \textcircled{\scriptsize 2}~shared \textbf{Approve \& Render} button, Study Mode, and Model Provider menu; \textcircled{\scriptsize 3}~layer list and asset rail; \textcircled{\scriptsize 4}~live stage with Bezier path handles; \textcircled{\scriptsize 5}~AI Motion Agent bar; \textcircled{\scriptsize 6}~motion presets and easing curve; \textcircled{\scriptsize 7}~timeline trim handles and keyframe diamonds. \textbf{(b)~\modeb:} \textcircled{\scriptsize 8}~local \emph{Edit region} box; \textcircled{\scriptsize 9}~\emph{Keep identity} toggle and single-frame update; \textcircled{\scriptsize 10}~draggable time anchors linked to storyboard frames.}
+    \label{fig:interface}
+\end{figure*}
+
+\subsection{Shared Workspace and Approval Gate}
+Both routes follow the same three steps: \textbf{1.~Edit} $\rightarrow$ \textbf{2.~Preview} $\rightarrow$ \textbf{3.~Render}. They share smooth 60\,fps playback, timeline scrubbing, 80-step undo/redo, and autosave. To meet DG3, the app tracks every change made since the last render. Each edit updates an \emph{edits since render} counter on the \textbf{Approve \& Render} button and marks the old output as outdated in the side-by-side \emph{Compare} view. Video generation only starts when the user clicks \textbf{Approve \& Render}. During rendering, the stage displays live progress and saves downloadable MP4 and GIF outputs along with timing logs.
+
+\subsection{\modea: Motion Graphics \texorpdfstring{$\rightarrow$}{->} V2V}
+\modea lets users design clear 2D motion first and then pass the rendered preview clip to a V2V model for realism.
+
+\paragraph{2D Canvas and Sandboxed Code Scenes}
+Users can build scenes from shapes, text titles, particles, uploaded images or SVGs, and a camera layer on a 2D canvas. For richer custom visuals (such as our \emph{Orvelle} perfume demo), \modea also runs parameterized JavaScript scenes inside a browser sandbox. Every code scene reads the live position, path, and timing of each layer from the UI. As a result, users can drag and tune code-driven elements with the exact same handles as basic shapes.
+
+\paragraph{Direct Editing Tools and AI Motion Agent}
+In \emph{Edit} view, users choose from four tools: \textbf{Move} (drag and resize with a ghost of the original spot), \textbf{Shape} (drag curved Bezier path handles), \textbf{Draw path} (sketch a freehand arrow that smooths into a curve, inspired by Notational Animating~\cite{shi2026notational}), and \textbf{Timing} (evenly spaced time dots that show speed changes). The right panel offers six motion presets (\emph{Bounce}, \emph{Walk}, \emph{Spin}, \emph{Orbit}, \emph{Float}, \emph{Pulse}), stretch, orbit, speed, loop toggles, and a draggable easing curve. The timeline lets users trim layer start/end times and add keyframe diamonds. Below the canvas, the \textbf{AI Motion Agent} bar supports three actions: \emph{Edit motion} (patches only the requested layers), \emph{Compose scene} (builds a new multi-layer scene from text), and \emph{Convert to code}. When approved, the app captures every frame into an MP4 clip and sends it to the V2V renderer with a \textbf{Structure strength} slider (0 to 1) to balance motion faithfulness against realism (Figure~\ref{fig:strips}a).
+
+\subsection{\modeb: Realistic Keyframes \texorpdfstring{$\rightarrow$}{->} I2V}
+When users want realistic characters or clear story beats, \modeb lets them edit a sequence of realistic still frames pinned to exact timestamps.
+
+\paragraph{Local Keyframe Editing}
+Prompting an image-editing model on a full frame often causes unwanted changes elsewhere, such as a new coat color leaking onto a nearby person or a moved person appearing twice. We fix both issues in our editing pipeline (Figure~\ref{fig:strips}b). When a user drags a subject with \textbf{Move}, the backend fills the old spot with clean background pixels and blends the moved subject smoothly before running the image model. When a user applies an \textbf{Edit region} change (such as \emph{``cobalt blue jacket''}) inside a box, the backend blends the edited patch back onto the untouched original image with a soft feathered edge. A \textbf{Keep character identity} switch also passes neighboring frames as references during full-frame updates and \textbf{+ Add in-between} frame generation.
+
+\paragraph{Time Anchors, Crossfades, and Multi-Keyframe I2V}
+On the \modeb timeline, each frame links to a draggable diamond time anchor so users can adjust pacing without redrawing images. Clicking \emph{Rebuild draft} builds a fast crossfade video matching those exact timestamps, using zero AI compute. When the user clicks \textbf{Approve \& Render}, the I2V model generates smooth video between each pair of consecutive keyframes. Our cloud LTX-2.5 integration stitches consecutive start and end keyframe clips to match the exact timeline anchors and includes a configurable segment cap to control API cost.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.97\textwidth]{figs/fig3_pipeline_strips.pdf}
+    \caption{\textbf{Editable previews and realistic outputs.} \textbf{(a)}~\modea motion-graphic preview frames (left) and the approved V2V realistic render (right) keeping the same drop, bottle, and petal motion. \textbf{(b)}~\modeb local keyframe editing check (\texttt{FLUX.2-klein}): full-frame editing leaks blue onto the parent's jacket, while our soft-masked region edit (2.3\,s) and background-filled subject move (2.1\,s) keep changes strictly local.}
+    \label{fig:strips}
+\end{figure*}
+
+\subsection{Swappable Cloud and Local Model Stack}
+All four AI slots share clean interfaces and can be switched at runtime from the top-right \textbf{AI Model Providers} menu (Table~\ref{tab:providers}). For the user study, our main cloud setup uses \textbf{Gemini Flash-Lite} (\texttt{gemini-3.5-flash-lite}, $\sim$2.1\,s edits) for the \modea Motion Agent, \textbf{Nano Banana 2 Lite} (\texttt{gemini-3.1-flash-lite-image}, $\sim$6.6\,s local region edits) for \modeb keyframes, \textbf{Wan~2.2 V2V} at 480p (alongside Kling Pro V2V) for \modea video rendering, and \textbf{LTX-2.5 Fast} (41.6\,s per transition beat, output at 480p) for \modeb multi-keyframe I2V. We also integrated local open-weight models (\texttt{Qwen2.5-Coder-7B}~\cite{hui2024qwen25coder}, \texttt{FLUX.2-klein-4B}~\cite{bfl2025flux}, and \texttt{Wan2.1-VACE-1.3B}~\cite{jiang2025vace}) to run offline sanity checks, test speed presets, and provide a free local fallback. Full cloud and local timings appear in Appendix~\ref{app:bench}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Swappable 4-slot AI backend in \sys.} Users can switch any slot at runtime between cloud APIs, local open-weight models (used for sanity checks and offline fallback), or mocks.}
+\label{tab:providers}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Slot} & \textbf{Primary Cloud API} & \textbf{Local Fallback} & \textbf{Cloud / Local} \\
+\midrule
+\modea Agent & \texttt{gemini-3.5-flash-lite} & Qwen2.5-Coder-7B & 2.1\,s / 6.5\,s \\
+\modeb Keyframe & Nano Banana 2 Lite & FLUX.2-klein-4B & 6.6\,s / 2.2\,s \\
+\modea V2V & Wan~2.2 480p / Kling Pro & Wan2.1-VACE-1.3B & 138\,s / 28--89\,s \\
+\modeb I2V & LTX-2.5 Fast (480p out) & Wan2.1-VACE-1.3B & 41.6\,s / 22\,s \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% Anchored here so Table 3 appears cleanly at the top of Page 5 (start of Section 5)
+\begin{table*}[t]
+\centering
+\caption{\textbf{Within-subject A/B evaluation summary on controlled task T1 (\base vs.\ \ours, $N=\TODO{\text{XX}}$).} Lower is better ($\downarrow$) for error, cost, and workload; higher is better ($\uparrow$) for success, agency, and usability.}
+\label{tab:results}
+\scriptsize
+\setlength{\tabcolsep}{5.8pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{RQ} & \textbf{Measure} & \textbf{\base} $M\,(SD)$ & \textbf{\ours} $M\,(SD)$ & \textbf{Test ($t$ / $W$)} & \textbf{$p$-value} & \textbf{Effect ($d_z$)} \\
+\midrule
+\multirow{3}{*}{\textbf{RQ1} (Accuracy)}
+  & Path RMSE (\%) $\downarrow$        & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Timing Error (s) $\downarrow$      & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Task Success Rate (\%) $\uparrow$  & \TODO{--}      & \TODO{--}      & \TODO{--} & \TODO{--} & \TODO{--} \\
+\midrule
+\multirow{5}{*}{\textbf{RQ2} (Effort)}
+  & Elapsed Time (s) $\downarrow$      & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Full Renders (\# / 3) $\downarrow$ & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Direct Edits / AI Prompts (\#)     & \TODO{0 / --}  & \TODO{-- / --} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Mean Render Wait (s, confound)     & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & NASA-TLX Workload (0--100) $\downarrow$ & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\midrule
+\multirow{4}{*}{\textbf{RQ3} (Agency)}
+  & CSI Mean (1--7) $\uparrow$         & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Perceived Control (1--7) $\uparrow$& \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Creative Ownership (1--7) $\uparrow$& \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & SUS Usability (0--100) $\uparrow$  & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\bottomrule
+\end{tabular}
+\end{table*}

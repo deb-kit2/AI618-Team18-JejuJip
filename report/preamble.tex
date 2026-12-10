@@ -1,0 +1,38 @@
+%% Preamble tweaks & shared macros for Human-Friendly Motion Graphics and Asset Tool (AI618)
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{pifont}
+\usepackage{microtype}
+\usepackage{xspace}
+\usepackage{enumitem}
+
+% Compact paragraph, list & float spacing tuned for strict 6-page CVPR limit
+\renewcommand{\paragraph}[1]{\vspace{.25em}\noindent\textbf{#1.}}
+\setlength{\abovecaptionskip}{.3em}
+\setlength{\belowcaptionskip}{-.35em}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlist[itemize]{leftmargin=1.15em, topsep=1.5pt, itemsep=1pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.25em, topsep=1.5pt, itemsep=1pt, parsep=0pt}
+
+% Consistent system & condition macros
+\newcommand{\sys}{\textsc{Interactive Video Studio}\xspace}
+\newcommand{\modea}{\textbf{Mode~A}\xspace}
+\newcommand{\modeb}{\textbf{Mode~B}\xspace}
+\newcommand{\ours}{\textsc{Ours}\xspace}
+\newcommand{\base}{\textsc{Baseline}\xspace}
+
+% Crisp symbols for comparison tables
+\newcommand{\cmark}{\textcolor{teal!80!black}{\ding{51}}}
+\newcommand{\pmark}{\textcolor{orange!85!black}{\textbf{\textasciitilde}}}
+\newcommand{\xmark}{\textcolor{gray!70}{\ding{55}}}
+
+% Author TODO markers (easily toggled off for camera-ready)
+\newcommand{\red}[1]{{\color{red}#1}}
+\newcommand{\todo}[1]{{\color{red}#1}}
+\newcommand{\TODO}[1]{\textbf{\color{red}[TODO: #1]}}
