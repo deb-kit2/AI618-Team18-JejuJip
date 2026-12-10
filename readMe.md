@@ -75,6 +75,47 @@ export IVS_VACE_V2V_STEPS=25
 export IVS_VACE_I2V_STEPS=25
 ```
 
+## Running the HCI User Study
+
+Built-in **HCI Study Mode** (`Study` button in the top bar) runs counterbalanced within-subject sessions and logs all interaction telemetry, objective T1 accuracy, and post-trial surveys automatically.
+
+### 1. Conditions
+Every participant completes **both** conditions on matched 5 s clips with the same AI models and a **maximum budget of 3 full renders per trial**:
+- **`Baseline` (Prompt-Only):** Direct canvas, Bezier curve, inspector, and timeline controls are locked. Participants revise the clip solely by typing prompts into the AI Motion Agent bar, replaying the preview, and clicking **Approve & Render**.
+- **`Ours` (Direct Visual + Agent):** All direct visual manipulation tools (Move, Shape, Draw path, Timing, presets, easing curve, timeline trim) are unlocked alongside the same AI Motion Agent and approval gate.
+
+### 2. Counterbalancing Schedule (`AB` vs. `BA`)
+To prevent practice or fatigue effects from skewing results, alternate condition order 50/50 across 8–12 novice participants using two complexity-matched 5 s tasks (**`T1a`**: *Rising Sun Arc* and **`T1b`**: *Sky Lantern Drift*):
+
+| Participants | Counterbalance Order | Trial 1 (T1 A/B) | Trial 2 (T1 A/B) | Trial 3 (Creative) | Trial 4 (Pilot, 4–6 users) |
+|---|---|---|---|---|---|
+| **Odd** (`P01, P03, P05…`) | **`AB`** (`Baseline → Ours`) | `Baseline` + **`T1a`** | `Ours` + **`T1b`** | `Ours` + **`T2`** | `Ours` + **`B1`** (`Order = Pilot`) |
+| **Even** (`P02, P04, P06…`) | **`BA`** (`Ours → Baseline`) | `Ours` + **`T1a`** | `Baseline` + **`T1b`** | `Ours` + **`T2`** | `Ours` + **`B1`** (`Order = Pilot`) |
+
+*(Note: `Counterbalance Order` in the modal tags the trial as `AB`, `BA`, or `Pilot` in the CSV; select each trial's `Condition` and `Task` explicitly when launching it.)*
+
+### 3. Step-by-Step Session Procedure (~15–20 min per participant)
+1. **Verify setup:** Start `./run.sh`, open `http://localhost:8000`, and check **`⚙`** to confirm the study providers are active (`gemini`, `gemini_image`, `fal_wan_v2v`, `fal_ltx25_i2v`). Jot down the participant's age, gender, and prior animation/AI experience.
+2. **Start a trial:** Click **`Study`** → enter `Participant ID` (e.g. `P01`), `Counterbalance Order` (`AB` or `BA`), `Condition`, `Task Preset`, and `Max Render Budget = 3` → click **Start Study Trial**.
+3. **Complete & render:** Let the participant review the brief (`Brief` button), edit the motion (matching the green **Target Path + Target Ghost** for `T1a`/`T1b`), preview freely, and click **Approve & Render** when ready.
+   - *Tip for `B1` (Mode B Pilot):* Encourage participants to use **Rebuild draft** (free timed crossfade) to inspect pacing before committing an LTX-2.5 I2V render.
+4. **Submit survey:** Click **Finish & Survey** in the study banner → have the participant complete NASA-TLX, CSI, Perceived Control/Ownership, 10-item SUS, and short debrief notes → click **Submit Trial & Save Data**.
+5. **Debrief interview (3–5 min):** After the participant's final trial, ask:
+   - How did fixing motion feel with prompts alone vs. direct visual editing?
+   - Did the preview or final rendered video ever drift from what you intended, and why?
+   - How did you diagnose and recover from drift (editing preview, Structure strength, keyframes, or re-prompting)?
+   - How did the fast preview and explicit **Approve & Render** step change when you rendered?
+   - *(For `B1`)* When would you choose Mode A (motion graphics → V2V) vs. Mode B (keyframes → I2V)?
+
+### 4. Exporting & Analyzing Study Data
+All trials and rendered clips are persisted under `data/study/trials.json` and `data/projects/study_tr_*/`. Open **`Study` → Sessions & Export** to download **Trials CSV** (`/api/study/export.csv`), **Events CSV** (`/api/study/events.csv`), or **JSON**, then run:
+
+```bash
+/home/deb-kit2/Environments/HMRL/bin/python report/scripts/analyze_study.py --csv path/to/ivs_study_trials.csv
+```
+
+This computes paired statistics ($M$, $SD$, $t$-test, $p$-value, Cohen's $d_z$) and regenerates `report/figs/fig4_study_results.pdf`.
+
 ## Testing
 
 Fast automated API + Playwright E2E suite (uses mock providers):
