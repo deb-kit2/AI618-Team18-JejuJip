@@ -11,6 +11,7 @@
 - [x] Fill affiliation, contact emails, and GitHub repo URL in `report/main.tex` (line 23)
 - [x] Replace repo URL placeholder in `report/sec/1_intro.tex` (line 24)
 - [x] Fill **Author Contributions** for Debjyoti Mondal, Jaehyuk Kim, Jungwoo Park, and Junhyeong Park in `report/sec/6_discussion.tex` (line 27) *(required by Slide 35)*
+- [ ] Mention Student IDs on report.
 
 ### 3. User Study Execution & Data Export
 - [ ] Run within-subject counterbalanced A/B sessions (`N = 8–12`, AB vs. BA order across T1a & T1b, plus T2 creative explainer)

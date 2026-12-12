@@ -1,5 +1,1183 @@
 [
   {
+    "id": "tr_5558f9a0",
+    "participant_id": "P02",
+    "counterbalance_order": "AB",
+    "condition": "studio",
+    "task_id": "t2_solar_explainer",
+    "mode": "motion",
+    "project_id": "study_tr_5558f9a0",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1796912000.936357,
+    "finished_at": 1796912900.8208394,
+    "elapsed_s": 752.71,
+    "direct_edits": 2,
+    "agent_prompts": 7,
+    "undos": 2,
+    "redos": 0,
+    "preview_plays": 15,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 31663,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": null,
+    "survey": {
+      "tlx_mental": 45.0,
+      "tlx_physical": 5.0,
+      "tlx_temporal": 20.0,
+      "tlx_performance": 35.0,
+      "tlx_effort": 60.0,
+      "tlx_frustration": 10.0,
+      "csi_enjoyment": 5,
+      "csi_exploration": 5,
+      "csi_expressiveness": 4,
+      "csi_worth_effort": 6,
+      "perceived_control": 5,
+      "perceived_ownership": 6,
+      "sus_items": [
+        4,
+        1,
+        4,
+        1,
+        4,
+        1,
+        5,
+        2,
+        4,
+        1
+      ],
+      "debrief_notes": ""
+    },
+    "events": [
+      {
+        "ts": 1796912000.936357,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t2_solar_explainer",
+          "condition": "studio",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1796912006.0059342,
+        "elapsed_s": 5.0,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912029.6630948,
+        "elapsed_s": 28.68,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796912033.9056432,
+        "elapsed_s": 32.95,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912036.7378883,
+        "elapsed_s": 35.78,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912044.3501384,
+        "elapsed_s": 43.36,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912052.5919223,
+        "elapsed_s": 51.6,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796912124.2827408,
+        "elapsed_s": 123.33,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 79,
+          "latency_ms": 1236,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912130.4246795,
+        "elapsed_s": 129.43,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912143.3758962,
+        "elapsed_s": 142.38,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796912197.3027804,
+        "elapsed_s": 196.31,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912200.5625162,
+        "elapsed_s": 199.61,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912202.3922696,
+        "elapsed_s": 201.44,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912224.4516904,
+        "elapsed_s": 223.5,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 203,
+          "latency_ms": 1339,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912228.3303325,
+        "elapsed_s": 227.38,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912301.6567254,
+        "elapsed_s": 300.7,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912362.7394679,
+        "elapsed_s": 361.75,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796912401.4353988,
+        "elapsed_s": 400.48,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 29,
+          "latency_ms": 1022,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912428.320603,
+        "elapsed_s": 427.37,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 31,
+          "latency_ms": 1240,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912435.2653065,
+        "elapsed_s": 434.28,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912522.501465,
+        "elapsed_s": 521.55,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 190,
+          "latency_ms": 1903,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912524.891215,
+        "elapsed_s": 523.94,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912587.1402345,
+        "elapsed_s": 586.19,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 76,
+          "latency_ms": 1901,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912590.4563067,
+        "elapsed_s": 589.51,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912661.102459,
+        "elapsed_s": 660.15,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 91,
+          "latency_ms": 1707,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796912667.3443606,
+        "elapsed_s": 666.36,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796912679.7879753,
+        "elapsed_s": 678.78,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 7
+        }
+      },
+      {
+        "ts": 1796912713.8209271,
+        "elapsed_s": 712.87,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 31663
+        }
+      },
+      {
+        "ts": 1796912713.9669352,
+        "elapsed_s": 713.02,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1796912900.8208394,
+        "elapsed_s": 752.71,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "tr_1ced45c9",
+    "participant_id": "P02",
+    "counterbalance_order": "AB",
+    "condition": "studio",
+    "task_id": "t1b_lantern_drift",
+    "mode": "motion",
+    "project_id": "study_tr_1ced45c9",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1796910615.1172292,
+    "finished_at": 1796911883.5134742,
+    "elapsed_s": 874.13,
+    "direct_edits": 23,
+    "agent_prompts": 4,
+    "undos": 5,
+    "redos": 0,
+    "preview_plays": 18,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 34506,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": {
+      "path_rmse_pct": 2.43,
+      "endpoint_err_pct": 0.15,
+      "start_time_err_s": 0.0,
+      "end_time_err_s": 0.2,
+      "timing_err_s": 0.1,
+      "preset_match": false,
+      "success": true
+    },
+    "survey": {
+      "tlx_mental": 25.0,
+      "tlx_physical": 30.0,
+      "tlx_temporal": 15.0,
+      "tlx_performance": 5.0,
+      "tlx_effort": 25.0,
+      "tlx_frustration": 10.0,
+      "csi_enjoyment": 6,
+      "csi_exploration": 6,
+      "csi_expressiveness": 6,
+      "csi_worth_effort": 7,
+      "perceived_control": 7,
+      "perceived_ownership": 7,
+      "sus_items": [
+        5,
+        2,
+        4,
+        2,
+        5,
+        1,
+        5,
+        4,
+        3,
+        5
+      ],
+      "debrief_notes": ""
+    },
+    "events": [
+      {
+        "ts": 1796910615.1172292,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t1b_lantern_drift",
+          "condition": "studio",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1796910629.6247983,
+        "elapsed_s": 14.46,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910634.2859108,
+        "elapsed_s": 19.15,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910638.4740305,
+        "elapsed_s": 23.34,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910652.8632972,
+        "elapsed_s": 37.69,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910655.5996795,
+        "elapsed_s": 40.47,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910663.863991,
+        "elapsed_s": 48.7,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910671.6636877,
+        "elapsed_s": 56.48,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910673.979885,
+        "elapsed_s": 58.85,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910674.5162098,
+        "elapsed_s": 59.38,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910691.080802,
+        "elapsed_s": 75.92,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910694.161276,
+        "elapsed_s": 79.03,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910702.4411414,
+        "elapsed_s": 87.28,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910716.0306642,
+        "elapsed_s": 100.85,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910728.3570657,
+        "elapsed_s": 113.19,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910746.6054242,
+        "elapsed_s": 131.45,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910759.131006,
+        "elapsed_s": 143.97,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910767.9512084,
+        "elapsed_s": 152.78,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910777.1565213,
+        "elapsed_s": 161.99,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910786.1573656,
+        "elapsed_s": 170.98,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910790.8640566,
+        "elapsed_s": 175.74,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910793.894453,
+        "elapsed_s": 178.76,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910796.8974652,
+        "elapsed_s": 181.77,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910800.6967123,
+        "elapsed_s": 185.57,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910804.1595411,
+        "elapsed_s": 189.03,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910811.5558653,
+        "elapsed_s": 196.4,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910820.591317,
+        "elapsed_s": 205.19,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910824.4869146,
+        "elapsed_s": 209.36,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910891.796063,
+        "elapsed_s": 276.62,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910895.8749576,
+        "elapsed_s": 280.75,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910958.0413818,
+        "elapsed_s": 342.91,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 122,
+          "latency_ms": 1059,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796910963.4050734,
+        "elapsed_s": 348.28,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910976.26757,
+        "elapsed_s": 361.09,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910978.559593,
+        "elapsed_s": 363.43,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910983.618257,
+        "elapsed_s": 368.45,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910984.5575366,
+        "elapsed_s": 369.43,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911064.766956,
+        "elapsed_s": 449.64,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 171,
+          "latency_ms": 1152,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796911069.2463408,
+        "elapsed_s": 454.12,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911081.8463054,
+        "elapsed_s": 466.69,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796911085.295173,
+        "elapsed_s": 470.17,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911123.6919763,
+        "elapsed_s": 508.57,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 152,
+          "latency_ms": 905,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796911127.2542815,
+        "elapsed_s": 512.13,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911130.070594,
+        "elapsed_s": 514.95,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911152.8729641,
+        "elapsed_s": 537.75,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 66,
+          "latency_ms": 1346,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796911156.1982055,
+        "elapsed_s": 541.08,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911160.7742033,
+        "elapsed_s": 545.65,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796911161.2883964,
+        "elapsed_s": 546.17,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796911164.909676,
+        "elapsed_s": 549.79,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911299.2990723,
+        "elapsed_s": 684.13,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796911306.6577406,
+        "elapsed_s": 691.48,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 22
+        }
+      },
+      {
+        "ts": 1796911343.0933094,
+        "elapsed_s": 727.98,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 34506
+        }
+      },
+      {
+        "ts": 1796911343.230884,
+        "elapsed_s": 728.11,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1796911481.7014759,
+        "elapsed_s": 866.55,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1796911883.5134742,
+        "elapsed_s": 874.13,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": {
+            "path_rmse_pct": 2.43,
+            "endpoint_err_pct": 0.15,
+            "start_time_err_s": 0.0,
+            "end_time_err_s": 0.2,
+            "timing_err_s": 0.1,
+            "preset_match": false,
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tr_b9ffef19",
+    "participant_id": "P02",
+    "counterbalance_order": "AB",
+    "condition": "baseline",
+    "task_id": "t1a_sun_arc",
+    "mode": "motion",
+    "project_id": "study_tr_b9ffef19",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1796909408.3097718,
+    "finished_at": 1796910525.2692869,
+    "elapsed_s": 885.72,
+    "direct_edits": 0,
+    "agent_prompts": 5,
+    "undos": 1,
+    "redos": 0,
+    "preview_plays": 10,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 159002,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": {
+      "path_rmse_pct": 16.12,
+      "endpoint_err_pct": 17.09,
+      "start_time_err_s": 0.4,
+      "end_time_err_s": 0.8,
+      "timing_err_s": 0.6,
+      "preset_match": false,
+      "success": false
+    },
+    "survey": {
+      "tlx_mental": 65.0,
+      "tlx_physical": 25.0,
+      "tlx_temporal": 35.0,
+      "tlx_performance": 60.0,
+      "tlx_effort": 60.0,
+      "tlx_frustration": 50.0,
+      "csi_enjoyment": 3,
+      "csi_exploration": 2,
+      "csi_expressiveness": 1,
+      "csi_worth_effort": 2,
+      "perceived_control": 2,
+      "perceived_ownership": 1,
+      "sus_items": [
+        1,
+        1,
+        4,
+        1,
+        2,
+        4,
+        3,
+        4,
+        2,
+        1
+      ],
+      "debrief_notes": "It couldn't follow the trajectory indicated at the scene."
+    },
+    "events": [
+      {
+        "ts": 1796909408.3097718,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t1a_sun_arc",
+          "condition": "baseline",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1796909436.9423904,
+        "elapsed_s": 28.57,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909575.620843,
+        "elapsed_s": 167.27,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909637.9597318,
+        "elapsed_s": 229.64,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 81,
+          "latency_ms": 1708,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796909644.9953952,
+        "elapsed_s": 236.63,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909651.2544603,
+        "elapsed_s": 242.9,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909653.0341861,
+        "elapsed_s": 244.71,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909787.1628542,
+        "elapsed_s": 378.84,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 150,
+          "latency_ms": 1061,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796909793.3949313,
+        "elapsed_s": 385.03,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909872.8428223,
+        "elapsed_s": 464.52,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 236,
+          "latency_ms": 1049,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796909880.0202227,
+        "elapsed_s": 471.67,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909978.8349762,
+        "elapsed_s": 570.52,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 218,
+          "latency_ms": 1494,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796909983.3381143,
+        "elapsed_s": 575.02,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796909998.7087307,
+        "elapsed_s": 590.34,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1796910068.1962306,
+        "elapsed_s": 659.88,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 181,
+          "latency_ms": 1049,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1796910071.955484,
+        "elapsed_s": 663.64,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1796910082.5378463,
+        "elapsed_s": 674.19,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 4
+        }
+      },
+      {
+        "ts": 1796910243.7172818,
+        "elapsed_s": 835.39,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 159002
+        }
+      },
+      {
+        "ts": 1796910243.939329,
+        "elapsed_s": 835.53,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1796910525.2692869,
+        "elapsed_s": 885.72,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": {
+            "path_rmse_pct": 16.12,
+            "endpoint_err_pct": 17.09,
+            "start_time_err_s": 0.4,
+            "end_time_err_s": 0.8,
+            "timing_err_s": 0.6,
+            "preset_match": false,
+            "success": false
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "tr_2f8a80d3",
     "participant_id": "P01",
     "counterbalance_order": "AB",

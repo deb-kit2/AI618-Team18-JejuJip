@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON_BIN="${IVS_PYTHON:-/home/deb-kit2/Environments/HMRL/bin/python}"
 HOST="${IVS_HOST:-0.0.0.0}"
-PORT="${IVS_PORT:-8000}"
+PORT="${IVS_PORT:-8080}"
 
 export IVS_HF_CACHE="${IVS_HF_CACHE:-/home/deb-kit2/PretrainedPool}"
 export HF_HOME="$IVS_HF_CACHE"
