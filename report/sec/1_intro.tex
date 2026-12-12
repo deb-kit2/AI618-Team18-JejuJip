@@ -1,7 +1,7 @@
 \section{Introduction}
 \label{sec:intro}
 
-Short animated clips (3 to 8\,s) are useful for social intros, title cards, teaching slides, and indie hobby projects. Yet beginners still struggle to make objects move along an exact path with the right timing. Expert animation tools like After Effects or Blender give precise control, but they take too much skill and time to learn~\cite{liu2025logomotion,hu2026previzwhiz}. On the other hand, prompt-only AI video tools are easy to start with, but users get stuck guessing prompts and waiting for full video renders every time they want a small change~\cite{tseng2024keyframer,huh2025videodiff}.
+Short animated clips (3 to 8\,s) power social intros, title cards, teaching slides, and indie projects. Yet beginners still struggle to make objects follow exact paths with clean timing. Expert tools like After Effects or Blender give full control, but take too long to learn~\cite{liu2025logomotion,hu2026previzwhiz}. Prompt-only AI video tools are easy to start, but trap users in slow prompt-and-render loops~\cite{tseng2024keyframer,huh2025videodiff}.
 
 Prior HCI research points to five common problems for novice creators~\cite{liu2025logomotion,tseng2024keyframer,huh2025videodiff,cao2025compositional,shi2026notational,hu2026previzwhiz}:
 \begin{enumerate}
@@ -21,7 +21,7 @@ We study a focused question: \emph{How can beginners check and fix motion before
 
 Following Wobbrock and Kientz~\cite{wobbrock2016research}, we make three contributions:
 \begin{enumerate}
-    \item \textbf{Working Tool (\sys):} A web app with two editable preview routes (\modea motion graphics $\rightarrow$ V2V and \modeb realistic keyframes $\rightarrow$ I2V), one shared approval gate, and swappable cloud and local AI models (\url{https://github.com/deb-kit2/AI618-Team18-JejuJip}).
-    \item \textbf{Built-in Study Mode and Evaluation:} A counterbalanced within-subject evaluation comparing direct visual editing against a matched prompt-only baseline across controlled tasks (\textbf{T1a/T1b}), creative authoring (\textbf{T2}), and a \modeb pilot (\textbf{B1}).
-    \item \textbf{Design Lessons:} Practical lessons on combining AI prompts with direct canvas tools, gating costly renders, and helping novices recover when a video model drifts.
+    \item \textbf{Working Tool (\sys):} A web app with \modea (motion graphics $\rightarrow$ V2V), \modeb (keyframes $\rightarrow$ I2V), one shared render gate, and swappable cloud and local models (\url{https://github.com/deb-kit2/AI618-Team18-JejuJip}).
+    \item \textbf{Study Mode and Pilot Study:} A within-subject pilot ($N=3$, 9 trials) comparing direct visual editing with a prompt-only baseline on \textbf{T1a/T1b} and \textbf{T2}, plus system checks of \modeb.
+    \item \textbf{Design Lessons:} Practical lessons on pairing AI prompts with direct canvas handles, gating costly renders, and handling video model drift.
 \end{enumerate}
