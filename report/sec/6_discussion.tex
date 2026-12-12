@@ -4,24 +4,24 @@
 \subsection{Design Lessons for Human-AI Video Tools}
 
 \paragraph{Use AI to Start, Direct Tools to Refine}
-In line with prior human-AI design work~\cite{cao2025compositional,peng2026design}, text prompts and direct editing do different jobs well. Text prompts help beginners get past a blank screen (F2) by creating a rough scene or starter code in seconds. Once elements are on screen, however, describing exact curves, speeds, or start times in words is slow and error-prone (F3). Good AI video tools should use text to build initial structure and direct canvas handles to tune motion.
+In line with prior human-AI design work~\cite{cao2025compositional,peng2026design}, our pilot confirms that prompts and direct editing serve different roles. In \textbf{T2}, novices used prompts to generate new rays, labels, and glow effects quickly (F2). Yet in \textbf{T1}, describing exact curves or pixel offsets in text caused repeated undos and high mental demand (F3). Good AI video tools should use text to scaffold new elements and direct canvas handles to refine trajectories and timing.
 
 \paragraph{Make Rendering an Explicit, Informed Choice}
-Running video diffusion on every small edit makes exploration slow and expensive (F4). Our shared \emph{Edit $\rightarrow$ Preview $\rightarrow$ Approve \& Render} step, paired with a live edit counter and side-by-side comparison, keeps rapid trial-and-error in instant 60\,fps previews or 2\,s keyframe edits. Users only spend full video renders once they like the motion.
+Running video diffusion on every small edit makes exploration slow and expensive (F4). Across all 9 pilot trials, our shared \emph{Edit $\rightarrow$ Preview $\rightarrow$ Approve \& Render} step kept every participant to a single V2V render, shifting iteration into instant 60\,fps previews instead of 30 to 159\,s cloud render waits.
 
-\paragraph{Expose Simple Controls for Render Drift}
-Video models do not always follow a guide perfectly (F5), and users vary in how much realism they want. Simple controls such as \modea's \textbf{Structure strength} slider and \modeb's \textbf{Keep character identity} switch, shown next to a \emph{Compare} view, help beginners tell whether a mistake came from their own preview (easy to fix on canvas) or from model randomness (fixable with strength, seed, or an extra keyframe).
+\paragraph{Keep Crisp Overlays Out of Low-Resolution V2V}
+Our T2 renders exposed a concrete form of handoff drift (F5): 480p V2V preserved motion paths and shapes well, but garbled embedded title text (Figure~\ref{fig:cases}c). Alongside exposing \textbf{Structure strength} and side-by-side comparison, practical video tools should keep typography and vector callouts in a post-render composite layer above the diffused video.
 
 \paragraph{When to Use \modea vs.\ \modeb}
-Our two routes fit different novice goals. \modea works best when exact paths, titles, timing curves, or clean explainers matter most. \modeb works best when realistic people, lighting, and story beats matter most. Putting both routes under one timeline and render gate lets beginners pick the simplest preview that fits their clip.
+Our two routes fit different novice goals. \modea works best when exact paths, timing curves, or clean explainers matter most. \modeb suits realistic people, lighting, and multi-beat stories, as validated in our localized editing and LTX-2.5 checks. Unifying both under one timeline and render gate lets beginners pick the simplest preview that fits their clip.
 
 \subsection{Limitations and Future Work}
-Our study tests short clips (5 to 6\,s) with $N=\TODO{8\text{--}12}$ beginners in a lab setting. Longer real-world use by everyday creators would show how these habits hold up over time. Cloud video queues can also add wait time that affects user frustration, even though we log wait times as a confound. In future work, we plan to add local video inpainting after rendering, audio-synced timing, and simple 3D camera guides (as in PrevizWhiz~\cite{hu2026previzwhiz}).
+Our pilot is small ($N=3$ male novices, 9 trials) and tests short 5 to 6\,s \modea clips in a lab setting. Larger, gender-balanced studies with everyday creators and \modeb (\textbf{B1}) user sessions are needed to generalize these results. Cloud render queues also varied (30 to 159\,s), though wait times were balanced across conditions. Future work will composite text overlays after V2V, add post-render video inpainting, support audio-synced timing, and explore 3D camera guides~\cite{hu2026previzwhiz}.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We built the \textbf{Human-Friendly Motion Graphics and Asset Tool} (\sys) around one core principle: edit simple previews before generating realistic video. By supporting both editable motion graphics (\modea $\rightarrow$ V2V) and locally editable realistic keyframes (\modeb $\rightarrow$ I2V) behind a shared approval gate, the tool helps beginners check, fix, and approve motion before spending costly renders. \TODO{Add one closing sentence summarizing the final RQ1--RQ3 study results.}
+We built the \textbf{Human-Friendly Motion Graphics and Asset Tool} (\sys) around one rule: edit simple previews before generating realistic video. By pairing editable motion graphics (\modea $\rightarrow$ V2V) and locally editable keyframes (\modeb $\rightarrow$ I2V) behind one approval gate, beginners check and fix motion before paying for renders. In our 3-participant pilot, direct visual editing cut path error by 5.3$\times$, cut NASA-TLX workload by 3$\times$ ($p=.007$), raised creativity support and usability for every user, and kept every trial to one render.
 
 \paragraph{Author Contributions (Team 18 · Jeju-jip)}
 All four team members (Debjyoti Mondal, Jaehyuk Kim, Jungwoo Park, and Junhyeong Park) contributed equally to problem ideation, system design, implementation, user study execution, data analysis, and report writing.

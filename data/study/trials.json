@@ -1,5 +1,625 @@
 [
   {
+    "id": "tr_e8382590",
+    "participant_id": "P03",
+    "counterbalance_order": "AB",
+    "condition": "studio",
+    "task_id": "t2_solar_explainer",
+    "mode": "motion",
+    "project_id": "study_tr_e8382590",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1797084349.7792068,
+    "finished_at": 1797084841.2251801,
+    "elapsed_s": 462.27,
+    "direct_edits": 0,
+    "agent_prompts": 2,
+    "undos": 0,
+    "redos": 0,
+    "preview_plays": 2,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 95445,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": null,
+    "survey": {
+      "tlx_mental": 55.0,
+      "tlx_physical": 20.0,
+      "tlx_temporal": 20.0,
+      "tlx_performance": 50.0,
+      "tlx_effort": 40.0,
+      "tlx_frustration": 35.0,
+      "csi_enjoyment": 5,
+      "csi_exploration": 6,
+      "csi_expressiveness": 5,
+      "csi_worth_effort": 4,
+      "perceived_control": 5,
+      "perceived_ownership": 4,
+      "sus_items": [
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2
+      ],
+      "debrief_notes": ""
+    },
+    "events": [
+      {
+        "ts": 1797084349.7792068,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t2_solar_explainer",
+          "condition": "studio",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1797084366.9602354,
+        "elapsed_s": 17.12,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797084391.215658,
+        "elapsed_s": 41.41,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 51,
+          "latency_ms": 1266,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084436.3421721,
+        "elapsed_s": 86.54,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 62,
+          "latency_ms": 1543,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084539.6658046,
+        "elapsed_s": 189.82,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 2
+        }
+      },
+      {
+        "ts": 1797084637.2075381,
+        "elapsed_s": 287.41,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 95445
+        }
+      },
+      {
+        "ts": 1797084637.3471198,
+        "elapsed_s": 287.56,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1797084841.2251801,
+        "elapsed_s": 462.27,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "tr_861851de",
+    "participant_id": "P03",
+    "counterbalance_order": "AB",
+    "condition": "baseline",
+    "task_id": "t1b_lantern_drift",
+    "mode": "motion",
+    "project_id": "study_tr_861851de",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1797084016.1800141,
+    "finished_at": 1797084325.536351,
+    "elapsed_s": 278.07,
+    "direct_edits": 0,
+    "agent_prompts": 5,
+    "undos": 2,
+    "redos": 0,
+    "preview_plays": 5,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 29857,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": {
+      "path_rmse_pct": 5.37,
+      "endpoint_err_pct": 3.2,
+      "start_time_err_s": 0.0,
+      "end_time_err_s": 0.0,
+      "timing_err_s": 0.0,
+      "preset_match": true,
+      "success": true
+    },
+    "survey": {
+      "tlx_mental": 65.0,
+      "tlx_physical": 20.0,
+      "tlx_temporal": 60.0,
+      "tlx_performance": 40.0,
+      "tlx_effort": 55.0,
+      "tlx_frustration": 40.0,
+      "csi_enjoyment": 5,
+      "csi_exploration": 5,
+      "csi_expressiveness": 5,
+      "csi_worth_effort": 5,
+      "perceived_control": 5,
+      "perceived_ownership": 5,
+      "sus_items": [
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2
+      ],
+      "debrief_notes": ""
+    },
+    "events": [
+      {
+        "ts": 1797084016.1800141,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t1b_lantern_drift",
+          "condition": "baseline",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1797084019.826381,
+        "elapsed_s": 3.62,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797084049.371706,
+        "elapsed_s": 33.14,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797084057.0447927,
+        "elapsed_s": 40.84,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 55,
+          "latency_ms": 1418,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084062.1871474,
+        "elapsed_s": 45.99,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797084109.326938,
+        "elapsed_s": 93.12,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 139,
+          "latency_ms": 1189,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084112.1816158,
+        "elapsed_s": 95.98,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797084142.2935154,
+        "elapsed_s": 126.09,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 47,
+          "latency_ms": 907,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084176.6171017,
+        "elapsed_s": 160.41,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 54,
+          "latency_ms": 865,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084183.61672,
+        "elapsed_s": 167.35,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797084215.7883615,
+        "elapsed_s": 199.59,
+        "kind": "agent_prompt",
+        "detail": {
+          "mode": "motion",
+          "action": "edit",
+          "prompt_len": 114,
+          "latency_ms": 965,
+          "provider": "gemini"
+        }
+      },
+      {
+        "ts": 1797084224.4495764,
+        "elapsed_s": 208.18,
+        "kind": "undo",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797084226.2184978,
+        "elapsed_s": 210.02,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 3
+        }
+      },
+      {
+        "ts": 1797084257.8712888,
+        "elapsed_s": 241.67,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 29857
+        }
+      },
+      {
+        "ts": 1797084258.0096664,
+        "elapsed_s": 241.81,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1797084325.536351,
+        "elapsed_s": 278.07,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": {
+            "path_rmse_pct": 5.37,
+            "endpoint_err_pct": 3.2,
+            "start_time_err_s": 0.0,
+            "end_time_err_s": 0.0,
+            "timing_err_s": 0.0,
+            "preset_match": true,
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tr_13a06995",
+    "participant_id": "P03",
+    "counterbalance_order": "AB",
+    "condition": "studio",
+    "task_id": "t1a_sun_arc",
+    "mode": "motion",
+    "project_id": "study_tr_13a06995",
+    "render_budget": 3,
+    "status": "completed",
+    "started_at": 1797083527.8882425,
+    "finished_at": 1797084003.0905457,
+    "elapsed_s": 411.15,
+    "direct_edits": 13,
+    "agent_prompts": 0,
+    "undos": 0,
+    "redos": 0,
+    "preview_plays": 2,
+    "full_renders": 1,
+    "failed_renders": 0,
+    "total_render_latency_ms": 154772,
+    "providers_snapshot": {
+      "motion_agent": "gemini",
+      "keyframe_image": "gemini_image",
+      "v2v": "fal_wan_v2v",
+      "i2v": "fal_ltx25_i2v"
+    },
+    "fidelity": {
+      "path_rmse_pct": 0.92,
+      "endpoint_err_pct": 0.1,
+      "start_time_err_s": 0.0,
+      "end_time_err_s": 0.0,
+      "timing_err_s": 0.0,
+      "preset_match": false,
+      "success": true
+    },
+    "survey": {
+      "tlx_mental": 20.0,
+      "tlx_physical": 20.0,
+      "tlx_temporal": 20.0,
+      "tlx_performance": 0.0,
+      "tlx_effort": 10.0,
+      "tlx_frustration": 10.0,
+      "csi_enjoyment": 7,
+      "csi_exploration": 6,
+      "csi_expressiveness": 6,
+      "csi_worth_effort": 7,
+      "perceived_control": 6,
+      "perceived_ownership": 4,
+      "sus_items": [
+        5,
+        3,
+        4,
+        3,
+        4,
+        1,
+        4,
+        1,
+        4,
+        2
+      ],
+      "debrief_notes": ""
+    },
+    "events": [
+      {
+        "ts": 1797083527.8882425,
+        "elapsed_s": 0.0,
+        "kind": "trial_start",
+        "detail": {
+          "task_id": "t1a_sun_arc",
+          "condition": "studio",
+          "providers": {
+            "motion_agent": "gemini",
+            "keyframe_image": "gemini_image",
+            "v2v": "fal_wan_v2v",
+            "i2v": "fal_ltx25_i2v"
+          }
+        }
+      },
+      {
+        "ts": 1797083540.5756736,
+        "elapsed_s": 12.59,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083551.3490727,
+        "elapsed_s": 23.35,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083558.3439248,
+        "elapsed_s": 30.35,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083560.6603243,
+        "elapsed_s": 32.71,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083563.5635223,
+        "elapsed_s": 35.61,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083570.436451,
+        "elapsed_s": 42.44,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083573.1794226,
+        "elapsed_s": 45.23,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083577.3118012,
+        "elapsed_s": 49.36,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083583.2570176,
+        "elapsed_s": 55.27,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083587.2418828,
+        "elapsed_s": 59.29,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "edit"
+        }
+      },
+      {
+        "ts": 1797083590.1636844,
+        "elapsed_s": 62.21,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083604.6256688,
+        "elapsed_s": 76.62,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083611.3892353,
+        "elapsed_s": 83.4,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083620.785381,
+        "elapsed_s": 92.79,
+        "kind": "direct_edit",
+        "detail": {
+          "mode": "motion"
+        }
+      },
+      {
+        "ts": 1797083659.49843,
+        "elapsed_s": 131.5,
+        "kind": "render_start",
+        "detail": {
+          "mode": "motion",
+          "edits_since_render": 13
+        }
+      },
+      {
+        "ts": 1797083817.8928387,
+        "elapsed_s": 289.94,
+        "kind": "render_complete",
+        "detail": {
+          "mode": "motion",
+          "provider": "fal_wan_v2v",
+          "latency_ms": 154772
+        }
+      },
+      {
+        "ts": 1797083818.1636062,
+        "elapsed_s": 290.08,
+        "kind": "preview_play",
+        "detail": {
+          "mode": "motion",
+          "step": "render"
+        }
+      },
+      {
+        "ts": 1797084003.0905457,
+        "elapsed_s": 411.15,
+        "kind": "trial_finish",
+        "detail": {
+          "status": "completed",
+          "fidelity": {
+            "path_rmse_pct": 0.92,
+            "endpoint_err_pct": 0.1,
+            "start_time_err_s": 0.0,
+            "end_time_err_s": 0.0,
+            "timing_err_s": 0.0,
+            "preset_match": false,
+            "success": true
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "tr_5558f9a0",
     "participant_id": "P02",
     "counterbalance_order": "AB",

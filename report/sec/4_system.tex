@@ -5,7 +5,7 @@ We built \sys as a web app with a Python FastAPI backend and a modular JavaScrip
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.97\textwidth]{figs/fig2_interface.png}
+    \includegraphics[width=0.93\textwidth]{figs/fig2_interface.png}
     \caption{\textbf{The \sys workspace across both routes.} \textbf{(a)~\modea:} \textcircled{\scriptsize 1}~Mode~A/B switcher; \textcircled{\scriptsize 2}~shared \textbf{Approve \& Render} button, Study Mode, and Model Provider menu; \textcircled{\scriptsize 3}~layer list and asset rail; \textcircled{\scriptsize 4}~live stage with Bezier path handles; \textcircled{\scriptsize 5}~AI Motion Agent bar; \textcircled{\scriptsize 6}~motion presets and easing curve; \textcircled{\scriptsize 7}~timeline trim handles and keyframe diamonds. \textbf{(b)~\modeb:} \textcircled{\scriptsize 8}~local \emph{Edit region} box; \textcircled{\scriptsize 9}~\emph{Keep identity} toggle and single-frame update; \textcircled{\scriptsize 10}~draggable time anchors linked to storyboard frames.}
     \label{fig:interface}
 \end{figure*}
@@ -33,13 +33,13 @@ On the \modeb timeline, each frame links to a draggable diamond time anchor so u
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.97\textwidth]{figs/fig3_pipeline_strips.pdf}
+    \includegraphics[width=0.93\textwidth]{figs/fig3_pipeline_strips.pdf}
     \caption{\textbf{Editable previews and realistic outputs.} \textbf{(a)}~\modea motion-graphic preview frames (left) and the approved V2V realistic render (right) keeping the same drop, bottle, and petal motion. \textbf{(b)}~\modeb local keyframe editing check (\texttt{FLUX.2-klein}): full-frame editing leaks blue onto the parent's jacket, while our soft-masked region edit (2.3\,s) and background-filled subject move (2.1\,s) keep changes strictly local.}
     \label{fig:strips}
 \end{figure*}
 
 \subsection{Swappable Cloud and Local Model Stack}
-All four AI slots share clean interfaces and can be switched at runtime from the top-right \textbf{AI Model Providers} menu (Table~\ref{tab:providers}). For the user study, our main cloud setup uses \textbf{Gemini Flash-Lite} (\texttt{gemini-3.5-flash-lite}, $\sim$2.1\,s edits) for the \modea Motion Agent, \textbf{Nano Banana 2 Lite} (\texttt{gemini-3.1-flash-lite-image}, $\sim$6.6\,s local region edits) for \modeb keyframes, \textbf{Wan~2.2 V2V} at 480p (alongside Kling Pro V2V) for \modea video rendering, and \textbf{LTX-2.5 Fast} (41.6\,s per transition beat, output at 480p) for \modeb multi-keyframe I2V. We also integrated local open-weight models (\texttt{Qwen2.5-Coder-7B}~\cite{hui2024qwen25coder}, \texttt{FLUX.2-klein-4B}~\cite{bfl2025flux}, and \texttt{Wan2.1-VACE-1.3B}~\cite{jiang2025vace}) to run offline sanity checks, test speed presets, and provide a free local fallback. Full cloud and local timings appear in Appendix~\ref{app:bench}.
+All four AI slots share clean interfaces and switch at runtime from the \textbf{AI Model Providers} menu (Table~\ref{tab:providers}). Our study uses cloud \textbf{Gemini Flash-Lite} (\modea Agent), \textbf{Nano Banana 2 Lite} (\modeb keyframes), \textbf{Wan~2.2} 480p V2V (plus Kling Pro), and \textbf{LTX-2.5 Fast} (480p output) for \modeb I2V. We also integrated local open-weight models (\texttt{Qwen2.5-Coder-7B}~\cite{hui2024qwen25coder}, \texttt{FLUX.2-klein-4B}~\cite{bfl2025flux}, and \texttt{Wan2.1-VACE-1.3B}~\cite{jiang2025vace}) for offline sanity checks and free local fallback (Appendix~\ref{app:bench}).
 
 \begin{table}[t]
 \centering
@@ -61,31 +61,32 @@ All four AI slots share clean interfaces and can be switched at runtime from the
 % Anchored here so Table 3 appears cleanly at the top of Page 5 (start of Section 5)
 \begin{table*}[t]
 \centering
-\caption{\textbf{Within-subject A/B evaluation summary on controlled task T1 (\base vs.\ \ours, $N=\TODO{\text{XX}}$).} Lower is better ($\downarrow$) for error, cost, and workload; higher is better ($\uparrow$) for success, agency, and usability.}
+\caption{\textbf{Within-subject A/B pilot results on controlled task T1 (\base vs.\ \ours, $N=3$, paired $t$-tests, $df=2$).} Lower is better ($\downarrow$) for error, cost, and workload; higher is better ($\uparrow$) for success, agency, and usability. $^\ast$ denotes $p < .05$.}
 \label{tab:results}
 \scriptsize
 \setlength{\tabcolsep}{5.8pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
-\textbf{RQ} & \textbf{Measure} & \textbf{\base} $M\,(SD)$ & \textbf{\ours} $M\,(SD)$ & \textbf{Test ($t$ / $W$)} & \textbf{$p$-value} & \textbf{Effect ($d_z$)} \\
+\textbf{RQ} & \textbf{Measure} & \textbf{\base} $M\,(SD)$ & \textbf{\ours} $M\,(SD)$ & \textbf{Paired $t$} & \textbf{$p$-value} & \textbf{Effect ($d_z$)} \\
 \midrule
 \multirow{3}{*}{\textbf{RQ1} (Accuracy)}
-  & Path RMSE (\%) $\downarrow$        & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Timing Error (s) $\downarrow$      & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Task Success Rate (\%) $\uparrow$  & \TODO{--}      & \TODO{--}      & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & Path RMSE (\%) $\downarrow$        & 9.58 (5.74) & \textbf{1.80 (0.79)} & $-2.62$ & .120 & $-1.51$ \\
+  & Timing Error (s) $\downarrow$      & 0.20 (0.35) & \textbf{0.03 (0.06)} & $-1.00$ & .423 & $-0.58$ \\
+  & Task Success Rate (\%) $\uparrow$  & 66.7 (2/3)  & \textbf{100.0 (3/3)} & $+1.00$ & .423 & $+0.58$ \\
 \midrule
-\multirow{5}{*}{\textbf{RQ2} (Effort)}
-  & Elapsed Time (s) $\downarrow$      & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Full Renders (\# / 3) $\downarrow$ & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Direct Edits / AI Prompts (\#)     & \TODO{0 / --}  & \TODO{-- / --} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Mean Render Wait (s, confound)     & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & NASA-TLX Workload (0--100) $\downarrow$ & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\multirow{6}{*}{\textbf{RQ2} (Effort)}
+  & Total Elapsed Time (s) $\downarrow$& 490.3 (342.7) & 527.9 (305.2) & $+0.78$ & .515 & $+0.45$ \\
+  & Active Editing Time (s) $\downarrow$& 417.0 (268.6) & 451.0 (336.6) & $+0.84$ & .488 & $+0.49$ \\
+  & Full Renders (\# / 3) $\downarrow$ & 1.00 (0.00) & 1.00 (0.00) & $0.00$ & 1.000 & $0.00$ \\
+  & Direct Edits / AI Prompts (\#)     & 0.0 / 5.3   & 22.7 / 1.3  & $+4.13$ / $-2.62$ & .054 / .120 & $+2.38$ / $-1.51$ \\
+  & Mean Render Wait (s, confound)     & 73.4 (74.2) & 76.9 (67.5) & $+0.05$ & .965 & $+0.03$ \\
+  & NASA-TLX Workload (0--100) $\downarrow$ & 44.7 (5.7) & \textbf{15.0 (2.9)} & $-12.04$ & \textbf{.007$^\ast$} & $-6.95$ \\
 \midrule
 \multirow{4}{*}{\textbf{RQ3} (Agency)}
-  & CSI Mean (1--7) $\uparrow$         & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Perceived Control (1--7) $\uparrow$& \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & Creative Ownership (1--7) $\uparrow$& \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
-  & SUS Usability (0--100) $\uparrow$  & \TODO{-- (--)} & \TODO{-- (--)} & \TODO{--} & \TODO{--} & \TODO{--} \\
+  & CSI Mean (1--7) $\uparrow$         & 3.83 (1.61) & \textbf{6.42 (0.14)} & $+3.05$ & .093 & $+1.76$ \\
+  & Perceived Control (1--7) $\uparrow$& 3.67 (1.53) & \textbf{6.67 (0.58)} & $+2.60$ & .122 & $+1.50$ \\
+  & Creative Ownership (1--7) $\uparrow$& 3.33 (2.08)& \textbf{5.67 (1.53)} & $+1.15$ & .369 & $+0.66$ \\
+  & SUS Usability (0--100) $\uparrow$  & 66.7 (12.3) & \textbf{75.8 (5.2)}  & $+2.08$ & .173 & $+1.20$ \\
 \bottomrule
 \end{tabular}
 \end{table*}

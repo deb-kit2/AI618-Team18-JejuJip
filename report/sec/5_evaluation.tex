@@ -1,63 +1,59 @@
 \section{User Study and Evaluation}
 \label{sec:eval}
 
-We test RQ1 through RQ3 using a mixed-methods study built directly into \sys via an embedded \textbf{HCI Study Mode} (Appendix Figure~\ref{fig:apparatus}).
+We evaluate RQ1 through RQ3 in a within-subject pilot study run inside our built-in \textbf{HCI Study Mode} (Appendix Figure~\ref{fig:apparatus}).
 
 \subsection{Study Design, Tasks, and Setup}
 \paragraph{Participants, Conditions, and Order}
-We recruit $N = \TODO{8\text{--}12}$ novice creators with little prior animation-tool experience (\TODO{add age, gender, and background summary}). Participants complete a within-subject A/B study with counterbalanced order (\textbf{AB:} \base then \ours, or \textbf{BA:} \ours then \base). A subset ($n = \TODO{4\text{--}6}$) also completes an exploratory \modeb pilot (\textbf{B1}). Both A/B conditions use the exact same starting clips, the same Gemini and LTX/cloud video models (validated offline with local models), the same playback tools, and a shared \textbf{budget of 3 full renders per trial}:
+Three novices ($N=3$, all male, zero prior animation experience: P01--P03) completed 9 \modea trials. Each ran both conditions on matched 5\,s tasks (\textbf{T1a}, \textbf{T1b}) in counterbalanced order (P01 and P03: \ours on T1a, \base on T1b; P02: \base on T1a, \ours on T1b), followed by open-ended \textbf{T2} in \ours. \modeb (\textbf{B1}) was verified via live cloud and local checks (Figure~\ref{fig:strips}b, Appendix Table~\ref{tab:bench}) and stays for future user sessions.
+
+Both A/B conditions shared identical starting clips, the same cloud AI stack (Gemini Flash-Lite Motion Agent and Wan~2.2 480p V2V), the same playback scrubbing, and a shared \textbf{budget of 3 full renders per trial}:
 \begin{itemize}
-    \item \textbf{\base (Prompt-Only):} Study Mode locks all direct canvas, inspector, and timeline editing controls. Participants can only revise motion by typing prompts into the AI Motion Agent bar, replaying the preview, and clicking \emph{Approve \& Render}.
-    \item \textbf{\ours (Direct Visual + Agent):} Participants can use all direct visual controls (Move, Shape, Draw path, Timing, presets, easing, timeline trim) together with the same AI agent and approval gate.
+    \item \textbf{\base (Prompt-Only):} Study Mode locked all direct canvas, inspector, and timeline editing controls. Participants edited motion strictly by typing prompts into the AI Motion Agent bar, replaying the preview, and clicking \emph{Approve \& Render}.
+    \item \textbf{\ours (Direct Visual + Agent):} Participants had all direct visual tools (Move, Shape, Draw path, Timing, presets, easing, timeline trim) alongside the same AI agent and approval gate.
 \end{itemize}
 
-\paragraph{Tasks (T1, T2, and B1)}
-Full task briefs and target values appear in Appendix~\ref{app:tasks}.
-\textbf{T1 (Controlled A/B, 5\,s)} uses two matched tasks: \textbf{T1a} (\emph{Rising Sun Arc}) and \textbf{T1b} (\emph{Sky Lantern Drift}). Each starts with a main object on the wrong path and timing. Both conditions show a live green \emph{Target Path and Target Ghost} on the canvas so users can see the exact goal at every timestamp $t$.
-\textbf{T2 (Creative Authoring, 6\,s)} asks participants to build a 6\,s \emph{``How Solar Power Works''} explainer clip in \ours and render it to realistic video.
-\textbf{B1 (\modeb Pilot, 5\,s)} asks participants to make a local region edit or move a subject on a 4-keyframe storyboard, adjust time anchors, check the crossfade draft, and render realistic I2V video with LTX-2.5.
-
-\paragraph{Measures and Analysis}
-Study Mode automatically records timestamped user actions (direct edits, AI prompts, undos, redos, preview plays, and renders) and exports them to CSV for analysis. For \textbf{RQ1}, the app computes \textbf{Path RMSE (\%)} over 25 even time steps and \textbf{Timing Error (s)} (average start and end time error). A trial counts as a success when $\text{RMSE} \le 8.5\%$ and timing error $\le 0.50\text{\,s}$, paired with \TODO{blinded video quality ratings if collected}. For \textbf{RQ2}, we measure task time, full renders used, edit and prompt counts, render wait times (logged as a confound), and raw \textbf{NASA-TLX}~\cite{hart1988nasatlx} (0 to 100). For \textbf{RQ3}, participants complete four \textbf{CSI} items~\cite{cherry2014csi} (1 to 7), \textbf{Perceived Control} and \textbf{Creative Ownership} (1 to 7), and the 10-item \textbf{SUS}~\cite{brooke1996sus} (0 to 100), followed by a short debrief interview. We analyze paired \textbf{T1} scores with paired $t$-tests (or Wilcoxon signed-rank tests) and Cohen's $d_z$, and code debrief notes into themes.
+\paragraph{Tasks and Measures}
+Full task briefs and target values appear in Appendix~\ref{app:tasks}. \textbf{T1a} (\emph{Rising Sun Arc}, 5\,s) and \textbf{T1b} (\emph{Sky Lantern Drift}, 5\,s) start with a hero object on the wrong path and timing, while showing a live green \emph{Target Path and Target Ghost} guide in both conditions. \textbf{T2} (\emph{Solar Energy Explainer}, 6\,s) asks participants to create an animated explainer from a starter canvas and render realistic V2V video. Study Mode logged every action (direct edits, AI prompts, undos, preview plays, renders, and render wait times) automatically. For \textbf{RQ1}, the app computed \textbf{Path RMSE (\%)} over 25 time steps and \textbf{Timing Error (s)} (average start/end error; success requires $\text{RMSE} \le 8.5\%$ and timing error $\le 0.50\text{\,s}$). For \textbf{RQ2} and \textbf{RQ3}, we recorded task time, active editing time (total time minus cloud render wait), render count, raw \textbf{NASA-TLX}~\cite{hart1988nasatlx}, four \textbf{CSI} subscales~\cite{cherry2014csi}, \textbf{Perceived Control}, \textbf{Creative Ownership}, and the 10-item \textbf{SUS}~\cite{brooke1996sus}. Because $N=3$, we report exact paired $t$-tests ($df=2$) and Cohen's $d_z$ alongside per-participant values (Appendix Tables~\ref{tab:perpart}--\ref{tab:subscales}).
 
 \subsection{Quantitative Results}
 \label{sec:quant}
 
-Table~\ref{tab:results} and Figure~\ref{fig:results} summarize the paired \textbf{T1} comparison along with exploratory outcomes for \textbf{T2} and \textbf{B1}.
+Table~\ref{tab:results} and Figure~\ref{fig:results} summarize the paired \textbf{T1} pilot results. Every participant improved in accuracy, workload, creativity support, control, and usability under \ours.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.91\textwidth]{figs/fig4_study_results.pdf}
-    \caption{\textbf{Paired quantitative results on T1 (\base vs.\ \ours).} Grey lines connect each participant's two trials; diamonds show condition averages. \TODO{Update with exact $N$ and key numbers once study data is collected.}}
+    \includegraphics[width=0.89\textwidth]{figs/fig4_study_results.pdf}
+    \caption{\textbf{Paired quantitative results on T1 (\base vs.\ \ours, $N=3$).} Colored lines link each participant's two trials (P01--P03); black diamonds and bottom labels show condition means. All three participants improved in Path RMSE, NASA-TLX ($p=.007^\ast$), CSI, and SUS.}
     \label{fig:results}
 \end{figure*}
 
 \paragraph{RQ1: Motion Accuracy}
-\TODO{Report paired Path RMSE, Timing Error, T1 success rates, order/variant checks, and rendered video fidelity.}
+Direct visual editing cut mean Path RMSE by \textbf{5.3$\times$}, from 9.58\% ($SD=5.74$) in \base to \textbf{1.80\%} ($SD=0.79$, $d_z=-1.51$) in \ours. All three participants passed T1 in \ours (P01: 2.06\%, P02: 2.43\%, P03: 0.92\%), whereas P02 failed in \base (16.12\% RMSE, 0.60\,s timing error). Mean timing error fell from 0.20\,s to 0.03\,s.
 
 \paragraph{RQ2: Editing Effort and Workload}
-\TODO{Report full renders used (out of 3), task time, direct edits vs.\ AI prompts, NASA-TLX overall and subscale scores, and render wait confounds.}
+NASA-TLX workload dropped by \textbf{3$\times$}, from 44.7 ($SD=5.7$) in \base to \textbf{15.0} ($SD=2.9$), reaching significance even at $N=3$ ($t=-12.04, p=.007, d_z=-6.95$). Four of six subscales dropped significantly (Appendix Table~\ref{tab:subscales}): Mental Demand (58.3 to 20.0, $p=.013$), Performance failure (48.3 to 6.7, $p=.029$), Effort (51.7 to 18.3, $p=.044$), and Frustration (38.3 to 8.3, $p=.035$). Every participant in both conditions used only \textbf{1 of 3} full renders, relying on cheap edits and preview replays before rendering. Active editing times were similar across conditions (417.0\,s vs.\ 451.0\,s), and cloud render wait confounds were well balanced (73.4\,s vs.\ 76.9\,s, $p=.965$).
 
-\paragraph{RQ3: Control, Usability, and T2 / B1}
-\TODO{Report paired CSI, Control, Ownership, and SUS on T1, plus summary metrics for T2 (explainer task) and B1 (\modeb keyframe edits, crossfade checks, and LTX-2.5 renders).}
+\paragraph{RQ3: Control, Usability, and T2 Authoring}
+Under \ours, mean CSI rose from 3.83 to \textbf{6.42} ($d_z=1.76$, with Enjoyment rising significantly from 4.33 to 6.67, $p=.020$), Perceived Control jumped from 3.67 to \textbf{6.67}, Ownership rose from 3.33 to \textbf{5.67}, and SUS rose from 66.7 to \textbf{75.8} ($d_z=1.20$). On open-ended \textbf{T2} (Solar Energy Explainer, $N=3$), participants again used only \textbf{1 full render} each (mean 500.0\,s total, 446.6\,s active), blending AI prompts ($M=3.3$) with direct edits ($M=3.7$), and rated \ours highly on usability (\textbf{SUS 79.2}, $SD=7.2$), CSI (\textbf{5.08}), Control (\textbf{5.0}), and Ownership (\textbf{5.0}), with moderate workload (TLX 36.1).
 
 \subsection{Qualitative Findings: Drift and Recovery}
 \label{sec:qual}
 
-Figure~\ref{fig:cases} shows example participant outputs across \textbf{T1}, \textbf{T2}, and \textbf{B1}. Our interview analysis centers on three themes:
+Figure~\ref{fig:cases} shows real participant paths from T1a/T1b and P02's T2 preview-to-V2V handoff. Prompt logs and debrief notes point to three clear patterns:
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.91\textwidth]{figs/fig5_case_studies.pdf}
-    \caption{\textbf{Example participant outputs and drift-vs.-recovery cases.} \textbf{(a)}~\textbf{T1} prompt drift in \base vs.\ direct alignment in \ours; \textbf{(b)}~\textbf{T2} Solar Energy explainer; \textbf{(c)}~\textbf{B1} local \modeb edit and LTX-2.5 I2V clip. \TODO{Replace placeholders with participant frames after the study.}}
+    \includegraphics[width=0.89\textwidth]{figs/fig5_case_studies.pdf}
+    \caption{\textbf{Real participant outputs and drift cases.} \textbf{(a)}~T1a paths: P01 and P03 in \ours trace the emerald target arc almost exactly, whereas P02 in \base drifts below it (16.1\% RMSE). \textbf{(b)}~T1b paths: P02 in \ours nails the S-curve, while P01 and P03 in \base flatten into diagonals. \textbf{(c)}~P02's T2 explainer preview vs.\ 480p V2V render: layout and bars transfer, but small text garbles.}
     \label{fig:cases}
 \end{figure*}
 
-\paragraph{Theme 1: Avoiding Guesswork in Text Prompts}
-\TODO{Summarize participant quotes comparing prompt trial-and-error in \base against dragging curves and timeline bars in \ours.}
+\paragraph{Theme 1: Text Prompts Struggle With Curved Paths}
+In \base, all three participants needed 5 to 6 prompts and 1 to 2 undos to chase curve geometry. P01 wrote four consecutive prompts to describe an S-curve (\emph{``Positions are correct, motion has to be s-shaped curve''}, then \emph{``follow an inverted S-curve compared to the current''}), yet still flattened out (7.25\% RMSE, Figure~\ref{fig:cases}b). P03 resorted to verbal pixel offsets (\emph{``Shift the start and end position up by 30 pixels''}). P02 typed explicit coordinates and expected the text agent to see the green target guide; in debrief notes, P02 wrote: \emph{``It couldn't follow the trajectory indicated at the scene.''} With direct Bezier handles in \ours, P01 and P03 matched the arc using zero prompts and zero undos.
 
-\paragraph{Theme 2: Using the Approval Gate to Explore Safely}
-\TODO{Summarize how fast previews, crossfade drafts, and the edit counter helped participants decide when to spend a full render.}
+\paragraph{Theme 2: Fast Previews Save Costly Video Renders}
+Because both conditions included 60\,fps previews and an explicit \emph{Approve \& Render} step, no participant ever spent a second render in any of the 9 trials. Participants replayed previews 2 to 18 times and performed 13 to 32 direct edits in \ours before committing. Given real cloud V2V waits of 30 to 159\,s per render, gating diffusion behind fast previews prevented costly trial-and-error waits.
 
-\paragraph{Theme 3: Spotting and Fixing Render Drift}
-\TODO{Summarize where final videos drifted from the preview and how participants recovered using Structure Strength, keyframes, or re-prompting.}
+\paragraph{Theme 3: Hybrid Authoring and 480p Text Handoff Drift}
+In open-ended \textbf{T2}, participants blended both modes. P01 dragged layers directly (9 edits) and sent one prompt (\emph{``Add glow to the battery from after 3 seconds''}). P02 sent 7 prompts for rays, charging bars at 3, 3.7, and 5\,s, and labels, then adjusted layout by hand (SUS 87.5). P03 used 2 prompts for rays and a battery ring. Yet inspecting the 480p V2V renders revealed text handoff drift (Figure~\ref{fig:cases}c): Wan~2.2 preserved the sun, arrow, and bars, but garbled small title text (\emph{``How Solar Power Works''}). Crisp text should therefore be composited after video diffusion rather than baked into low-resolution V2V inputs.
