@@ -2,11 +2,28 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${IVS_PYTHON:-/home/deb-kit2/Environments/HMRL/bin/python}"
+SERVER_PYTHON="/home/deb-kit2/Environments/HMRL/bin/python"
+if [[ -n "${IVS_PYTHON:-}" ]]; then
+  PYTHON_BIN="$IVS_PYTHON"
+elif [[ -x "$SERVER_PYTHON" ]]; then
+  PYTHON_BIN="$SERVER_PYTHON"
+elif [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
+  PYTHON_BIN="$ROOT_DIR/.venv/bin/python"
+else
+  PYTHON_BIN="$(command -v python3 || command -v python)"
+fi
 HOST="${IVS_HOST:-0.0.0.0}"
 PORT="${IVS_PORT:-8080}"
 
-export IVS_HF_CACHE="${IVS_HF_CACHE:-/home/deb-kit2/PretrainedPool}"
+SERVER_HF_CACHE="/home/deb-kit2/PretrainedPool"
+if [[ -z "${IVS_HF_CACHE:-}" ]]; then
+  if [[ -d "$SERVER_HF_CACHE" ]]; then
+    IVS_HF_CACHE="$SERVER_HF_CACHE"
+  else
+    IVS_HF_CACHE="${HF_HOME:-$HOME/.cache/huggingface}"
+  fi
+fi
+export IVS_HF_CACHE
 export HF_HOME="$IVS_HF_CACHE"
 export HUGGINGFACE_HUB_CACHE="$IVS_HF_CACHE/hub"
 
