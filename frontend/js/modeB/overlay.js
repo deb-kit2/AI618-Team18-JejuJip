@@ -2,6 +2,7 @@
 
 import { $, $$, beginEdit, clamp, commitEdit, curFrame, notify, store, toast } from '../state.js';
 import { ic } from '../icons.js';
+import { renderStudyTargetOverlay } from '../study.js';
 
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 
@@ -23,6 +24,7 @@ export function showFrameImage() {
   const nPending = (f.notes || []).length;
   $('#bCap').innerHTML = `Keyframe ${store.ui.keyframes.sel + 1} <span class="cap-sub">${f.t.toFixed(3)} s${nPending ? ` · ${nPending} pending` : ''}</span>`;
   $('#bOutCap').textContent = `Last render at ${f.t.toFixed(3)} s`;
+  renderStudyTargetOverlay();
 }
 
 export function buildBOverlay() {

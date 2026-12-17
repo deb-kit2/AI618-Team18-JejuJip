@@ -176,6 +176,7 @@
             <div class="frame" id="bFrame">
               <img id="bImg" alt="Selected keyframe">
               <div class="overlay" id="bOverlay"></div>
+              <div class="study-target-layer" id="bStudyTarget" hidden></div>
             </div>
             <figcaption id="bCap"></figcaption>
           </figure>
@@ -225,6 +226,10 @@
           <option value="edit">Edit motion</option>
           <option value="compose">Compose scene</option>
           <option value="to_code">Convert to code</option>
+        </select>
+        <select id="agentActionB" aria-label="Keyframe agent action" hidden>
+          <option value="agent">Edit keyframes</option>
+          <option value="generate">New storyboard</option>
         </select>
         <input id="agentInput" type="text" placeholder="Describe a motion edit, e.g. 'Add a bouncing orange sun' or 'Make bottle faster'" autocomplete="off">
         <button class="btn btn-primary sm" type="submit" id="agentSubmit">Apply</button>
@@ -351,6 +356,9 @@
             <button class="icon-btn sm" id="bPrevF" aria-label="Previous keyframe" data-ic="chevL" data-s="16"></button>
             <button class="icon-btn sm" id="bNextF" aria-label="Next keyframe" data-ic="chevR" data-s="16"></button>
             <button class="icon-btn sm danger" id="bDelF" aria-label="Delete keyframe" title="Delete keyframe" data-ic="trash" data-s="15"></button>
+          </div>
+          <div class="baseline-note" id="baselineLockNoticeB" hidden>
+            <b>Baseline condition (Prompt-only)</b> — Direct keyframe editing is locked. Change the storyboard via the Keyframe Agent prompt bar below, preview, then click Approve &amp; Render.
           </div>
           <div class="kf-sum">
             <img id="bSumImg" alt="">

@@ -78,6 +78,21 @@ const TOOLS = {
   ],
 };
 
+/** Mode B agent bar: "Edit keyframes" (Keyframe Agent) or "New storyboard"; study trials only allow editing. */
+function syncAgentBarB() {
+  const sel = $('#agentActionB');
+  const gen = sel.querySelector('option[value="generate"]');
+  gen.disabled = store.study.active;
+  gen.hidden = store.study.active;
+  if (store.study.active && sel.value === 'generate') sel.value = 'agent';
+  if (isA()) return;
+  const edit = sel.value === 'agent';
+  $('#agentInput').placeholder = edit
+    ? "Describe a storyboard change, e.g. 'Move the boy in keyframe 4 to the right' or 'Show keyframe 2 at 1.5 s'"
+    : "Enter a story brief to generate a new realistic storyboard, e.g. 'Sunrise walk across a misty bridge'";
+  $('#agentSubmit').textContent = edit ? 'Apply' : 'Generate';
+}
+
 function setVideoSrc(v, src) {
   if (!src) {
     v.removeAttribute('src');
@@ -363,11 +378,13 @@ function applyView() {
 
   // Agent bar context
   $('#agentAction').hidden = !a;
+  $('#agentActionB').hidden = a;
   $('#openCodeBtn').hidden = !a;
-  $('#agentInput').placeholder = a
-    ? "Describe a motion edit, e.g. 'Add a bouncing orange sun' or 'Make bottle faster'"
-    : "Enter a story brief to generate a new realistic storyboard, e.g. 'Sunrise walk across a misty bridge'";
-  $('#agentSubmit').textContent = a ? 'Apply' : 'Generate';
+  syncAgentBarB();
+  if (a) {
+    $('#agentInput').placeholder = "Describe a motion edit, e.g. 'Add a bouncing orange sun' or 'Make bottle faster'";
+    $('#agentSubmit').textContent = 'Apply';
+  }
 
   // Stage pane aspect ratios & media sources
   const arA = sc.width / Math.max(1, sc.height);
@@ -740,6 +757,7 @@ function bindAll() {
   });
 
   // AI Agent Prompt Bar
+  $('#agentActionB').addEventListener('change', syncAgentBarB);
   $('#agentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const prompt = $('#agentInput').value.trim();
@@ -777,6 +795,36 @@ function bindAll() {
         $('#agentInput').value = '';
         renderModeAll();
         toast(`${res.summary} (${res.latency_ms} ms)`);
+      } else if ($('#agentActionB').value === 'agent') {
+        btn.textContent = 'Working…';
+        $('#bFrame').classList.add('is-regen');
+        await scheduleSave(true);
+        const cur = curFrame();
+        const res = await api.runKeyframeAgent(store.project.id, {
+          prompt,
+          selected_frame_id: cur?.id || null,
+          keyframes_snapshot: store.project.keyframes,
+        });
+        beginEdit();
+        store.project.keyframes = res.keyframes;
+        // Stay on the same keyframe (and move the playhead with it if it was retimed)
+        const F = store.project.keyframes.frames;
+        const keep = Math.max(0, F.findIndex((f) => f.id === cur?.id));
+        store.ui.keyframes.sel = Math.min(keep, F.length - 1);
+        store.ui.keyframes.t = F[store.ui.keyframes.sel].t;
+        commitEdit({ source: 'agent' });
+        emitStudyEvent('agent_prompt', {
+          mode: 'keyframes',
+          action: 'keyframe_agent',
+          prompt_len: prompt.length,
+          latency_ms: res.latency_ms,
+          provider: res.provider,
+          ops: res.ops,
+        });
+        $('#agentInput').value = '';
+        renderModeAll();
+        const nOps = res.ops.length;
+        toast(nOps ? `${res.summary} (${(res.latency_ms / 1000).toFixed(1)} s)` : `No change: ${res.summary}`);
       } else {
         btn.textContent = 'Generating…';
         const sb = await api.generateStoryboard(store.project.id, { prompt, num_frames: 6, dur: 6 });
@@ -799,7 +847,9 @@ function bindAll() {
       toast('Agent error: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = isA() ? 'Apply' : 'Generate';
+      $('#bFrame').classList.remove('is-regen');
+      if (isA()) btn.textContent = 'Apply';
+      else syncAgentBarB();
     }
   });
 
