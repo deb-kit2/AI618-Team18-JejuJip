@@ -123,7 +123,7 @@ h2,h3{margin:0;text-wrap:balance}
 .edits-chip{font-family:var(--font-mono);font-size:11px;font-weight:500;background:rgba(255,255,255,.2);border-radius:6px;padding:1px 7px}
 
 /* workspace */
-.workspace{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:8px;min-height:0}
+.workspace{display:grid;grid-template-columns:260px minmax(0,1fr) 360px;gap:8px;min-height:0}
 .left{display:flex;flex-direction:column;overflow:hidden}
 .panel-head{display:flex;align-items:center;gap:8px;padding:10px 12px 0 14px;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:12px;flex:1;min-width:0}
@@ -258,6 +258,13 @@ h2,h3{margin:0;text-wrap:balance}
 
 /* inspector */
 .inspector{display:flex;flex-direction:column;gap:10px;min-height:0}
+/* Mode B: keyframe properties keeps its full height; the transition preview takes what is left */
+.app[data-mode="keyframes"] .inspector{overflow-y:auto}
+.app[data-mode="keyframes"] .insp{flex:none;overflow:visible}
+.app[data-mode="keyframes"] .insp-sub{flex:1 1 0;min-height:44px;overflow:auto}
+.app[data-mode="keyframes"] .insp-body{gap:8px}
+.app[data-mode="keyframes"] #bPrompt{height:64px}
+.app[data-mode="keyframes"] .insp{padding:11px 15px}
 .insp{flex:1;overflow:auto;padding:13px 15px}
 .insp-sub{padding:12px 15px;flex:none}
 .insp-body,.sub-body{display:flex;flex-direction:column;gap:11px}
@@ -425,7 +432,7 @@ textarea{width:100%;resize:none;border:1px solid var(--line);border-radius:5px;p
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1279px){
-  .workspace{grid-template-columns:232px minmax(0,1fr) 280px}
+  .workspace{grid-template-columns:232px minmax(0,1fr) 336px}
   .tabs{gap:10px}
   .tab-n{display:none}
 }
@@ -511,3 +518,15 @@ textarea{width:100%;resize:none;border:1px solid var(--line);border-radius:5px;p
   .tlx-grid{grid-template-columns:minmax(0,1fr)}
   .fid-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Compact single-row ribbon: icon + label side by side, no group captions */
+.rb-panel{min-height:0;padding:4px 6px;align-items:center}
+.rb-group{flex-direction:row;padding:0 8px}
+.rb-label{display:none}
+.rb-col{flex-direction:row;align-items:center;gap:2px}
+.rb-btn,.ribbon .seg button{flex-direction:row;gap:6px;min-width:0;height:32px;padding:0 10px;line-height:1}
+.ribbon .seg button .ic{width:17px;height:17px}
+.rb-btn .ic{width:17px;height:17px}
+.rb-sub{display:none}
+.rb-btn .num{width:18px;height:18px}
+.rb-sm{height:30px}
