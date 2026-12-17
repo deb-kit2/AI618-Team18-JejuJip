@@ -143,6 +143,7 @@ function renderLeft() {
   const a = isA();
 
   $$('.tab[data-ltab]').forEach((t) => t.classList.toggle('is-on', t.dataset.ltab === m.ltab && (store.rail === 'main' || store.rail === 'media')));
+  $('.tab[data-ltab="history"]').hidden = a;
   $('#ltabMain').textContent = a ? 'Layers' : 'Storyboard';
   $('#leftCount').textContent = a ? sceneA().layers.length : boardB().frames.length;
   $$('.rail-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.rail === store.rail));
@@ -239,6 +240,38 @@ function renderLeft() {
     return;
   }
 
+  // History tab (Mode B): every saved version of the selected keyframe, newest first
+  if (!a && m.ltab === 'history') {
+    const f = curFrame();
+    if (!f) {
+      list.innerHTML = '<p class="hint" style="padding:10px 8px">Select a keyframe to see its versions.</p>';
+      return;
+    }
+    const versions = (f.history || []).length
+      ? [...f.history].reverse()
+      : [{ version: f.version, src: f.src, thumb: f.thumb, prompt: f.prompt, summary: 'Original', ts: 0 }];
+    list.innerHTML = `<div class="palette-box">
+      <div class="asset-group" style="padding:0">Frame ${m.sel + 1} · ${esc(f.name)} · ${versions.length} version${versions.length > 1 ? 's' : ''}</div>
+      ${versions
+        .map((v) => {
+          const cur = v.src === f.src;
+          const when = v.ts ? new Date(v.ts * 1000).toLocaleString() : '';
+          return `<div class="hist-card${cur ? ' is-cur' : ''}">
+            <a class="hist-img" href="${v.src}" target="_blank" rel="noopener" title="Open full size"><img src="${v.thumb}" alt="Version ${v.version}" loading="lazy"></a>
+            <div class="hist-meta">
+              <b>v${v.version}${cur ? ' <span class="tag">current</span>' : ''}</b>
+              ${when ? `<span class="meta mono">${esc(when)}</span>` : ''}
+              ${v.summary ? `<span class="meta">${esc(v.summary)}</span>` : ''}
+              ${v.prompt ? `<span class="meta hist-prompt" title="${esc(v.prompt)}">“${esc(v.prompt)}”</span>` : ''}
+            </div>
+            ${cur ? '' : `<button type="button" class="btn btn-ghost xs" data-hist-use="${esc(v.src)}">Use this version</button>`}
+          </div>`;
+        })
+        .join('')}
+    </div>`;
+    return;
+  }
+
   // Main Layers (Mode A) or Storyboard (Mode B)
   if (a) {
     const layers = sceneA().layers;
@@ -318,6 +351,7 @@ function applyView() {
   const opts = st === 'render' ? TOOLS.render : TOOLS[store.mode][st];
   const cur = st === 'edit' ? m.tool : st === 'preview' ? m.pv : m.rv;
   $('#toolSeg').setAttribute('aria-label', st === 'edit' ? 'Tool' : st === 'preview' ? 'Preview source' : 'Render view');
+  $('#toolSegLbl').textContent = st === 'edit' ? 'Tools' : st === 'preview' ? 'Preview source' : 'Render view';
   $('#toolSeg').innerHTML = opts.map(([v, l, i]) => `<button role="radio" aria-checked="${v === cur}" data-v="${v}">${ic(i, 14)}${l}</button>`).join('');
 
   $('#splitRow').hidden = st !== 'edit';
@@ -530,6 +564,13 @@ function bindAll() {
     applyView();
   });
 
+  $$('.rb-tab').forEach((t) =>
+    t.addEventListener('click', () => {
+      $$('.rb-tab').forEach((x) => x.setAttribute('aria-selected', x === t));
+      $$('.rb-panel').forEach((p) => (p.hidden = p.dataset.rb !== t.dataset.rb));
+    })
+  );
+
   $$('.tab[data-ltab]').forEach((t) =>
     t.addEventListener('click', () => {
       M().ltab = t.dataset.ltab;
@@ -604,6 +645,21 @@ function bindAll() {
     }
     if (e.target.closest('#sbUploadKfBtn')) {
       triggerFileUpload('.png,.jpg,.jpeg,.webp', 'keyframe');
+      return;
+    }
+    const histUse = e.target.closest('[data-hist-use]');
+    if (histUse) {
+      const f = curFrame();
+      const v = f && (f.history || []).find((x) => x.src === histUse.dataset.histUse);
+      if (!v) return;
+      beginEdit();
+      f.src = v.src;
+      f.thumb = v.thumb;
+      f.prompt = v.prompt;
+      commitEdit();
+      showFrameImage();
+      notify('all');
+      toast(`Frame ${M().sel + 1} restored to v${v.version}`);
       return;
     }
     const useAsset = e.target.closest('[data-use-asset]');

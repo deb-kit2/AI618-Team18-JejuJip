@@ -57,9 +57,9 @@ LOCAL_FLUX_DEVICE = os.environ.get("IVS_LOCAL_FLUX_DEVICE", "cuda:5")
 LOCAL_VACE_MODEL = os.environ.get("IVS_LOCAL_VACE_MODEL", "Wan-AI/Wan2.1-VACE-1.3B-diffusers")
 LOCAL_VACE_DEVICE = os.environ.get("IVS_LOCAL_VACE_DEVICE", "cuda:6")
 
-# Gemini API model IDs (Flash-Lite + Nano Banana 2 Lite for fastest/cheapest cloud generation)
+# Gemini API model IDs (Flash-Lite for the Motion Agent, Nano Banana 3 for keyframe gen/edit)
 GEMINI_MODEL = os.environ.get("IVS_GEMINI_MODEL", "gemini-3.5-flash-lite")
-GEMINI_IMAGE_MODEL = os.environ.get("IVS_GEMINI_IMAGE_MODEL", "gemini-3.1-flash-lite-image")
+GEMINI_IMAGE_MODEL = os.environ.get("IVS_GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
 
 # fal.ai Video API endpoints, 480p budget defaults & cost safeguard (requires FAL_KEY in .env or shell)
 FAL_KEY = os.environ.get("FAL_KEY", "")
@@ -113,7 +113,7 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_
 # Default provider selections:
 # - If IVS_USE_MOCK=1 -> all mock
 # - Else GEMINI_API_KEY activates Gemini Flash-Lite (`gemini-3.5-flash-lite`) for Mode A Motion Agent
-#   and Nano Banana 2 Lite (`gemini-3.1-flash-lite-image`) for Mode B Keyframe Gen/Edit.
+#   and Nano Banana 3 (`gemini-nano-banana-3`) for Mode B Keyframe Gen/Edit.
 # - FAL_KEY activates fal.ai (Wan 2.2 V2V at 480p + LTX-2.5 Fast Multi-Keyframe I2V); unconfigured slots
 #   fall back to local GPU models (all hot-swappable in the ⚙ modal).
 _use_mock = os.environ.get("IVS_USE_MOCK", "0").lower() in ("1", "true", "yes")

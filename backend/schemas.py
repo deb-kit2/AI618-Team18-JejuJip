@@ -136,6 +136,17 @@ class FrameNote(BaseModel):
     label: str
 
 
+class KeyframeVersion(BaseModel):
+    """One saved image of a keyframe, kept so earlier versions stay viewable after edits."""
+
+    version: int
+    src: str
+    thumb: str
+    prompt: str = ""
+    summary: str = ""
+    ts: float = 0.0
+
+
 class KeyframeItem(BaseModel):
     id: str
     src: str
@@ -151,6 +162,7 @@ class KeyframeItem(BaseModel):
     inserted: bool = False
     updated: bool = False
     version: int = 1
+    history: list[KeyframeVersion] = Field(default_factory=list)
 
 
 class KeyframeStoryboardState(BaseModel):

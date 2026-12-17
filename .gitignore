@@ -1,7 +1,7 @@
 .pytest_cache/
 __pycache__/
 *.pyc
-InteractiveVideoStudio/
+InteractiveVideoStudio
 data/projects/
 .env
 .env.local
@@ -14,3 +14,4 @@ data/projects/
 *.log
 *.out
 data/projects/
+.venv/
