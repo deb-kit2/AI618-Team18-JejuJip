@@ -8,10 +8,11 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from backend import media, storage
+from backend import keyframe_agent, media, storage
 from backend.providers.registry import registry
 from backend.schemas import (
     ChapterItem,
+    KeyframeAgentRequest,
     KeyframeGenerateStoryboardRequest,
     KeyframeItem,
     KeyframeStoryboardState,
@@ -112,6 +113,77 @@ async def update_keyframe(project_id: str, frame_id: str, req: KeyframeUpdateReq
     )
     storage.save_project(doc)
     return {"frame": frame.model_dump(mode="json"), "summary": summary, "provider": provider.meta.id, "latency_ms": latency_ms}
+
+
+@router.post("/agent")
+async def run_keyframe_agent(project_id: str, req: KeyframeAgentRequest) -> dict:
+    """Prompt-only storyboard editing: an LLM plans retimes and image edits, which are applied here."""
+    try:
+        doc = storage.load_project(project_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Project not found")
+    if req.keyframes_snapshot is not None:
+        doc.keyframes = req.keyframes_snapshot
+    if not doc.keyframes.frames:
+        raise HTTPException(status_code=400, detail="Storyboard has no keyframes")
+
+    t0 = time.perf_counter()
+    try:
+        plan = await keyframe_agent.plan(req.prompt, doc.keyframes, req.selected_frame_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    frames = doc.keyframes.frames
+    applied: list[dict] = []
+    for idx, t in plan.retimes:
+        lo = frames[idx - 1].t + 0.05 if idx > 0 else 0.0
+        hi = frames[idx + 1].t - 0.05 if idx < len(frames) - 1 else doc.keyframes.dur
+        new_t = round(min(max(t, lo), hi), 3)
+        frames[idx].t = new_t
+        applied.append({"op": "retime", "frame": idx + 1, "t": new_t, "requested_t": t, "clamped": new_t != round(t, 3)})
+
+    # Image edits regenerate from the current image only: drop any pending direct-manipulation region
+    originals = {}
+    for idx, _ in plan.edits:
+        f = frames[idx]
+        originals[f.id] = (f.prompt, f.keep)
+        f.region = None
+        f.redits = []
+        f.notes = []
+    storage.save_project(doc)
+
+    for idx, instruction in plan.edits:
+        fid = frames[idx].id
+        await update_keyframe(
+            project_id, fid, KeyframeUpdateRequest(prompt=keyframe_agent.edit_prompt(instruction), keep=False)
+        )
+        applied.append({"op": "edit", "frame": idx + 1, "instruction": instruction})
+
+    if plan.edits:
+        doc = storage.load_project(project_id)
+        for f in doc.keyframes.frames:
+            if f.id in originals:
+                # The scene prompt describes the frame; the agent instruction is kept in the version history
+                f.prompt, f.keep = originals[f.id]
+                if f.history:
+                    f.history[-1].summary = "Keyframe Agent edit"
+        storage.save_project(doc)
+
+    latency_ms = int((time.perf_counter() - t0) * 1000)
+    doc.telemetry.append(
+        TelemetryEvent(
+            ts=time.time(), mode="keyframes", kind="keyframe_agent",
+            detail={"prompt_len": len(req.prompt), "ops": applied, "model": plan.model, "latency_ms": latency_ms},
+        )
+    )
+    storage.save_project(doc)
+    return {
+        "keyframes": doc.keyframes.model_dump(mode="json", by_alias=True),
+        "summary": plan.summary,
+        "ops": applied,
+        "provider": f"gemini ({plan.model})",
+        "latency_ms": latency_ms,
+    }
 
 
 @router.post("/crossfade")

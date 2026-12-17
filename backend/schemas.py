@@ -266,6 +266,12 @@ class KeyframeUpdateRequest(BaseModel):
     provider: str | None = None
 
 
+class KeyframeAgentRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=600)
+    selected_frame_id: str | None = None
+    keyframes_snapshot: KeyframeStoryboardState | None = None
+
+
 class KeyframeGenerateStoryboardRequest(BaseModel):
     prompt: str
     num_frames: int = Field(default=6, ge=2, le=16)

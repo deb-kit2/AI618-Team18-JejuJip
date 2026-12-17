@@ -11,6 +11,7 @@ import {
   commitEdit,
   curFrame,
   esc,
+  isBaseline,
   notify,
   scheduleSave,
   store,
@@ -61,6 +62,10 @@ export function selectFrame(i, { seekTo = true, quiet = false, onSeek } = {}) {
 }
 
 export function insertInBetween(onSeek) {
+  if (isBaseline()) {
+    toast('Direct editing is locked in Baseline condition — use the Keyframe Agent prompt bar.');
+    return;
+  }
   const bd = boardB();
   const m = store.ui.keyframes;
   const F = bd.frames;
@@ -100,6 +105,7 @@ export function insertInBetween(onSeek) {
 }
 
 export function deleteCurrentFrame(onSeek) {
+  if (isBaseline()) return;
   const bd = boardB();
   if (!bd || bd.frames.length <= 2) {
     toast('Keep at least 2 keyframes in the storyboard.');

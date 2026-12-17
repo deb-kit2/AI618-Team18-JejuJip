@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path("/home/deb-kit2/HCI-Project")
+ROOT = Path(__file__).resolve().parents[2]
 FIGS = ROOT / "report" / "figs"
 FIGS.mkdir(parents=True, exist_ok=True)
 
@@ -65,6 +65,8 @@ def _f(val: str) -> float | None:
     s = (val or "").strip()
     if not s:
         return None
+    if s in ("True", "False"):  # success flags -> success rate
+        return 1.0 if s == "True" else 0.0
     try:
         return float(s)
     except ValueError:
@@ -87,8 +89,58 @@ def _paired_stats(a: list[float], b: list[float]) -> tuple[float, float, float, 
     )
 
 
+MODE_B_METRICS = [
+    ("bt1_pos_err_pct", "Position Error (\\%)"),
+    ("t1_timing_err_s", "Timing Error (s)"),
+    ("t1_success", "Success Rate"),
+    ("elapsed_s", "Elapsed Time (s)"),
+    ("full_renders", "Full Renders (\\#)"),
+    ("direct_edits", "Direct Edits (\\#)"),
+    ("agent_prompts", "AI Prompts (\\#)"),
+    ("tlx_mean", "NASA-TLX (0--100)"),
+    ("csi_mean", "CSI Mean (1--7)"),
+    ("perceived_control", "Perceived Control (1--7)"),
+    ("perceived_ownership", "Creative Ownership (1--7)"),
+    ("sus_score", "SUS Score (0--100)"),
+]
+
+
+def analyze_mode_b(rows: list[dict]) -> None:
+    """Paired Baseline vs Ours table for the Mode B controlled tasks (BT1a/BT1b)."""
+    by_part: dict[str, dict[str, dict]] = defaultdict(dict)
+    for r in rows:
+        if r.get("status") == "completed" and r.get("task_id", "").startswith("bt1"):
+            by_part[r["participant_id"]][r["condition"]] = r
+    parts = sorted(p for p, c in by_part.items() if "baseline" in c and "studio" in c)
+    print(f"\n{len(parts)} complete paired Mode B (BT1) participants: {parts}")
+    if not parts:
+        return
+    try:
+        from scipy import stats as sp_stats
+    except ImportError:
+        sp_stats = None
+    print("=== Paired LaTeX Rows for the Mode B table ===")
+    for col, label in MODE_B_METRICS:
+        va, vb = [], []
+        for p in parts:
+            x = _f(by_part[p]["baseline"].get(col, ""))
+            y = _f(by_part[p]["studio"].get(col, ""))
+            if x is not None and y is not None:
+                va.append(x); vb.append(y)
+        if not va:
+            continue
+        ma, sda, mb, sdb, dz = _paired_stats(va, vb)
+        stat_str, p_str = "--", "--"
+        if sp_stats and len(va) >= 2 and len(set(a - b for a, b in zip(va, vb))) > 1:
+            t_res = sp_stats.ttest_rel(vb, va)
+            stat_str = f"t={t_res.statistic:.2f}"
+            p_str = f"{t_res.pvalue:.3f}" if t_res.pvalue >= 0.001 else "<.001"
+        print(f"{label} & {ma:.2f} ({sda:.2f}) & {mb:.2f} ({sdb:.2f}) & {stat_str} & {p_str} & {dz:.2f} \\\\")
+
+
 def analyze_csv(csv_path: Path) -> None:
     rows = list(csv.DictReader(csv_path.open("r", encoding="utf-8")))
+    analyze_mode_b(rows)
     t1_by_part: dict[str, dict[str, dict]] = defaultdict(dict)
     for r in rows:
         if r.get("status") != "completed":

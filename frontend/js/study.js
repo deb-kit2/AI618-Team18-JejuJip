@@ -15,6 +15,7 @@ import {
   $,
   $$,
   clamp,
+  curFrame,
   emitStudyEvent,
   esc,
   isA,
@@ -54,6 +55,12 @@ function fmtMMSS(sec) {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function fidSummary(f) {
+  if (f.path_rmse_pct != null) return `RMSE ${f.path_rmse_pct}% / ${f.timing_err_s}s`;
+  const pos = f.pos_err_pct != null ? `${f.pos_err_pct}%` : 'pos n/a';
+  return `pos ${pos} / ${f.timing_err_s}s${f.success ? ' ✓' : ''}`;
 }
 
 async function ensureTasks() {
@@ -122,7 +129,7 @@ export function syncStudyBanner() {
   bEl.textContent = `Renders ${used}/${budget}`;
   bEl.classList.toggle('is-limit', used >= budget);
 
-  const hasTarget = Boolean(p.target);
+  const hasTarget = Boolean(p.target || p.kf_target);
   const tgtWrap = $('#sbTargetWrap');
   if (tgtWrap) tgtWrap.hidden = !hasTarget;
   const tgtChk = $('#sbTargetToggle');
@@ -133,6 +140,18 @@ export function applyStudyConditionUI() {
   const base = isBaseline();
   const notice = $('#baselineLockNotice');
   if (notice) notice.hidden = !base;
+  const noticeB = $('#baselineLockNoticeB');
+  if (noticeB) noticeB.hidden = !base;
+
+  // Mode B Baseline: the Keyframe Agent prompt bar is the only way to change the storyboard
+  const kfInsp = $('.insp-body[data-for="keyframes"]');
+  if (kfInsp) {
+    for (const sel of ['#bDelF', '#bTime', '#bTUp', '#bTDn', '#bPrompt', '#bKeep', '#bUpdate']) {
+      $$(sel, kfInsp).forEach((el) => {
+        el.disabled = base;
+      });
+    }
+  }
 
   // Disable direct-manipulation form inputs in Mode A inspector when in Baseline condition
   const motionInsp = $('.insp-body[data-for="motion"]');
@@ -172,6 +191,7 @@ export function applyStudyConditionUI() {
 
 /** Draw the ground-truth Target Path + animated Target Ghost for T1a/T1b in both Baseline and Studio conditions. */
 export function renderStudyTargetOverlay() {
+  renderKfStudyTarget();
   const layer = $('#aStudyTarget');
   if (!layer) return;
   const tgt = store.study.active ? store.study.preset?.target : null;
@@ -223,14 +243,40 @@ export function renderStudyTargetOverlay() {
   layer.innerHTML = svg;
 }
 
+/** Mode B (BT1a/BT1b): green dashed target box on the task keyframe + target time, in both conditions. */
+function renderKfStudyTarget() {
+  const layer = $('#bStudyTarget');
+  if (!layer) return;
+  const tgt = store.study.active ? store.study.preset?.kf_target : null;
+  const f = tgt && !isA() ? curFrame() : null;
+  const show = Boolean(tgt && f && store.study.showTarget && store.ui.keyframes.step === 'edit' && f.id === tgt.frame_id);
+  layer.hidden = !show;
+  if (!show) {
+    layer.innerHTML = '';
+    return;
+  }
+  const x = tgt.cx - tgt.w / 2;
+  const y = tgt.cy - tgt.h / 2;
+  const timeOk = Math.abs(f.t - tgt.t) <= 0.005;
+  layer.innerHTML = `
+    <div class="kf-tgt-box" style="left:${x}%;top:${y}%;width:${tgt.w}%;height:${tgt.h}%"></div>
+    <span class="tgt-tag" style="left:${clamp(tgt.cx, 8, 90)}%;top:${clamp(y - 3.5, 3, 92)}%">Target position</span>
+    <span class="tgt-ghost-lbl kf-tgt-time${timeOk ? ' is-ok' : ''}">Target time ${tgt.t.toFixed(1)} s · now ${f.t.toFixed(2)} s</span>`;
+}
+
 export function openTaskBriefModal() {
   const p = store.study.preset;
   const t = store.study.trial;
   if (!p || !t) return;
+  const kf = p.mode === 'keyframes';
   const condTxt =
     t.condition === 'baseline'
-      ? 'Baseline (Prompt-only): edit motion exclusively using the AI Motion Agent prompt bar below.'
-      : 'Ours (Direct Visual): edit motion using canvas manipulation, Bezier handles, presets, timeline, and/or the AI Agent.';
+      ? kf
+        ? 'Baseline (Prompt-only): change the storyboard only by typing requests into the Keyframe Agent bar below (e.g. "move the boy in keyframe 4 to the right").'
+        : 'Baseline (Prompt-only): edit motion exclusively using the AI Motion Agent prompt bar below.'
+      : kf
+        ? 'Ours (Direct Visual): select and move subjects on the keyframe, drag time anchors on the timeline or type them in the inspector, and/or use the Keyframe Agent.'
+        : 'Ours (Direct Visual): edit motion using canvas manipulation, Bezier handles, presets, timeline, and/or the AI Agent.';
   const body = `
     <div class="study-brief-card">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
@@ -281,14 +327,22 @@ export async function openFinishSurveyModal() {
   const elapsed = Math.round(studyElapsedSeconds() * 100) / 100;
 
   let fidelity = null;
-  if (preset?.target) {
+  if (preset?.target || preset?.kf_target) {
+    toast('Scoring the final result…');
     try {
       const fRes = await api.studyCheckFidelity(trial.id);
       fidelity = fRes.fidelity;
     } catch (_) {}
   }
 
-  const fidHTML = fidelity
+  const fidHTML = fidelity && preset?.kf_target
+    ? `<div class="fid-summary">
+         <div><span class="hint">Position err</span><b class="mono">${fidelity.pos_err_pct != null ? fidelity.pos_err_pct.toFixed(1) + '%' : fidelity.eval_error ? 'n/a' : 'not found'}</b></div>
+         <div><span class="hint">Timing err</span><b class="mono">${fidelity.timing_err_s.toFixed(2)}s</b></div>
+         <div><span class="hint">Image edits</span><b class="mono">${Math.max(0, (fidelity.frame_version || 1) - 1)}</b></div>
+         <div><span class="hint">BT1 Success</span><span class="badge ${fidelity.success ? 'ok' : 'warn'}">${fidelity.success ? 'Passed' : 'Needs refinement'}</span></div>
+       </div>`
+    : fidelity
     ? `<div class="fid-summary">
          <div><span class="hint">Path RMSE</span><b class="mono">${fidelity.path_rmse_pct.toFixed(1)}%</b></div>
          <div><span class="hint">Timing err</span><b class="mono">${fidelity.timing_err_s.toFixed(2)}s</b></div>
@@ -461,7 +515,7 @@ export async function openFinishSurveyModal() {
       });
       exitStudyMode();
       closeModal();
-      const fidNote = done.fidelity ? ` · RMSE ${done.fidelity.path_rmse_pct}%` : '';
+      const fidNote = done.fidelity ? ` · ${fidSummary(done.fidelity)}` : '';
       toast(`Saved trial ${done.participant_id} (${preset.code}/${done.condition})${fidNote}`);
       openStudyModal('sessions');
     } catch (err) {
@@ -536,7 +590,7 @@ export async function openStudyModal(initialTab = 'setup') {
               const s = sv.sus_items.slice(0, 10).reduce((acc, v, i) => acc + (i % 2 === 0 ? v - 1 : 5 - v), 0) * 2.5;
               sus = s.toFixed(1);
             }
-            const fid = t.fidelity ? `${t.fidelity.path_rmse_pct}% / ${t.fidelity.timing_err_s}s` : '—';
+            const fid = t.fidelity ? fidSummary(t.fidelity) : '—';
             return `<tr>
               <td class="mono"><b>${esc(t.participant_id)}</b> <span class="hint">(${esc(t.counterbalance_order)})</span></td>
               <td><span class="sb-pill ${t.condition}">${t.condition}</span></td>
@@ -633,7 +687,7 @@ export async function openStudyModal(initialTab = 'setup') {
       store.study.active = true;
       store.study.trial = res.trial;
       store.study.preset = res.preset;
-      store.study.showTarget = Boolean(res.preset.target);
+      store.study.showTarget = Boolean(res.preset.target || res.preset.kf_target);
       store.study.startedPerfMs = performance.now();
 
       loadProjectIntoStore(res.project, res.preset.mode);
@@ -643,6 +697,12 @@ export async function openStudyModal(initialTab = 'setup') {
       }
       store.ui.motion.t = res.preset.target ? res.preset.target.start : 0.0;
       store.ui.motion.split = false;
+      if (res.preset.kf_target) {
+        const i = store.project.keyframes.frames.findIndex((f) => f.id === res.preset.kf_target.frame_id);
+        store.ui.keyframes.sel = Math.max(0, i);
+        store.ui.keyframes.t = store.project.keyframes.frames[Math.max(0, i)].t;
+        store.ui.keyframes.step = 'edit';
+      }
 
       closeModal();
       applyStudyConditionUI();

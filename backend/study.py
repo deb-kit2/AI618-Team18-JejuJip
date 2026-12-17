@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from backend import config, storage
+from backend import config, storage, vision
 from backend.schemas import (
     ChapterItem,
     FrameRegion,
@@ -30,6 +30,11 @@ from backend.schemas import (
 
 
 # ---------- Schemas ----------
+
+TaskId = Literal[
+    "t1a_sun_arc", "t1b_lantern_drift", "t2_solar_explainer", "b1_keyframe_pilot",
+    "bt1a_teen_reframe", "bt1b_toddler_reframe",
+]
 
 class StudyTargetSpec(BaseModel):
     """Ground-truth target path and timing specification for controlled T1a/T1b tasks."""
@@ -47,17 +52,33 @@ class StudyTargetSpec(BaseModel):
     success_timing_threshold: float = 0.45  # seconds
 
 
+class StudyKeyframeTarget(BaseModel):
+    """Ground truth for controlled Mode B tasks (BT1a/BT1b): where the subject must end up in one
+    keyframe's image, and when that keyframe must appear. Scored on the final image via Gemini detection."""
+    frame_id: str
+    frame_name: str
+    subject: str            # detection phrase, e.g. "the teenage boy in a red sweater"
+    cx: float               # target subject centre, % of frame width
+    cy: float               # target subject centre, % of frame height
+    w: float                # target box size (= the subject's size in the source image), %
+    h: float
+    t: float                # target time anchor, seconds
+    success_pos_threshold: float = 8.0     # centre distance, % units
+    success_timing_threshold: float = 0.25  # seconds
+
+
 class StudyTaskPreset(BaseModel):
-    id: Literal["t1a_sun_arc", "t1b_lantern_drift", "t2_solar_explainer", "b1_keyframe_pilot"]
+    id: TaskId
     code: str
     title: str
-    category: Literal["T1_controlled", "T2_creative", "B1_pilot"]
+    category: Literal["T1_controlled", "T2_creative", "B1_pilot", "BT1_controlled"]
     mode: Literal["motion", "keyframes"]
     duration: float
     brief: str
     instructions: list[str]
     supports_baseline: bool = True
     target: StudyTargetSpec | None = None
+    kf_target: StudyKeyframeTarget | None = None
 
 
 class StudyEvent(BaseModel):
@@ -115,12 +136,21 @@ class StudySurvey(BaseModel):
 
 
 class StudyFidelityMetrics(BaseModel):
-    path_rmse_pct: float
-    endpoint_err_pct: float
-    start_time_err_s: float
-    end_time_err_s: float
+    # Mode A (T1a/T1b): motion path & timing
+    path_rmse_pct: float | None = None
+    endpoint_err_pct: float | None = None
+    start_time_err_s: float | None = None
+    end_time_err_s: float | None = None
+    preset_match: bool | None = None
+    # Mode B (BT1a/BT1b): subject position in the final keyframe image & time anchor
+    pos_err_pct: float | None = None
+    subject_found: bool | None = None
+    subject_box: dict[str, float] | None = None
+    frame_t: float | None = None
+    frame_version: int | None = None
+    eval_error: str | None = None
+    # Shared
     timing_err_s: float
-    preset_match: bool
     success: bool
 
 
@@ -129,7 +159,7 @@ class StudyTrial(BaseModel):
     participant_id: str
     counterbalance_order: Literal["AB", "BA", "pilot"] = "AB"
     condition: Literal["baseline", "studio"]
-    task_id: Literal["t1a_sun_arc", "t1b_lantern_drift", "t2_solar_explainer", "b1_keyframe_pilot"]
+    task_id: TaskId
     mode: Literal["motion", "keyframes"]
     project_id: str
     render_budget: int = 3
@@ -160,7 +190,7 @@ class StartStudyTrialRequest(BaseModel):
     participant_id: str = Field(default="P01", min_length=1, max_length=32)
     counterbalance_order: Literal["AB", "BA", "pilot"] = "AB"
     condition: Literal["baseline", "studio"] = "studio"
-    task_id: Literal["t1a_sun_arc", "t1b_lantern_drift", "t2_solar_explainer", "b1_keyframe_pilot"] = "t1a_sun_arc"
+    task_id: TaskId = "t1a_sun_arc"
     render_budget: int = Field(default=3, ge=1, le=20)
 
 
@@ -284,6 +314,54 @@ STUDY_TASKS: dict[str, StudyTaskPreset] = {
         ],
         supports_baseline=False,
         target=None,
+    ),
+    "bt1a_teen_reframe": StudyTaskPreset(
+        id="bt1a_teen_reframe",
+        code="BT1a",
+        title="Mode B Controlled Edit A · Kite Day Reframe (7s)",
+        category="BT1_controlled",
+        mode="keyframes",
+        duration=7.0,
+        brief=(
+            "In keyframe 4 (Growing up), the teenage boy must stand in the right part of the frame, "
+            "inside the green target box (centre around x=70%), not left of centre. "
+            "Also hold the previous beat longer: keyframe 4 must appear at t=5.2s instead of 3.8s."
+        ),
+        instructions=[
+            "Select keyframe 4 (Growing up) and compare it with the green dashed target box on the image.",
+            "Move the boy into the target box and regenerate the keyframe image.",
+            "Change keyframe 4's time anchor to 5.2s, check the crossfade preview, then click Approve & Render.",
+        ],
+        supports_baseline=True,
+        kf_target=StudyKeyframeTarget(
+            frame_id="kf04", frame_name="Growing up",
+            subject="the teenage boy in a red sweater",
+            cx=70.0, cy=54.0, w=17.5, h=53.7, t=5.2,
+        ),
+    ),
+    "bt1b_toddler_reframe": StudyTaskPreset(
+        id="bt1b_toddler_reframe",
+        code="BT1b",
+        title="Mode B Controlled Edit B · First Steps Reframe (7s)",
+        category="BT1_controlled",
+        mode="keyframes",
+        duration=7.0,
+        brief=(
+            "In keyframe 4 (Standing up), the toddler must stand in the right part of the meadow, "
+            "inside the green target box (centre around x=80%), not in the middle. "
+            "Also hold the previous beat longer: keyframe 4 must appear at t=5.2s instead of 3.8s."
+        ),
+        instructions=[
+            "Matched counterbalanced twin of BT1a (same frame count, move distance, and retiming).",
+            "Select keyframe 4 (Standing up), move the toddler into the green target box, and regenerate the keyframe image.",
+            "Change keyframe 4's time anchor to 5.2s, check the crossfade preview, then click Approve & Render.",
+        ],
+        supports_baseline=True,
+        kf_target=StudyKeyframeTarget(
+            frame_id="kf04", frame_name="Standing up",
+            subject="the toddler in a red romper",
+            cx=80.0, cy=55.4, w=15.0, h=36.3, t=5.2,
+        ),
     ),
 }
 
@@ -459,6 +537,37 @@ def _build_t2_scene() -> MotionSceneState:
     )
 
 
+# Mode B controlled storyboards: 5 life-story keyframes each, the task frame is #4 (deliberately early at 3.8s).
+_BT1_TIMES = [0.3, 1.6, 2.9, 3.8, 6.6]
+_BT1_PICKS = {
+    "bt1a_teen_reframe": [7, 8, 9, 10, 11],    # Wobble, Kite day, Running free, Growing up*, Turning season
+    "bt1b_toddler_reframe": [1, 2, 3, 5, 6],   # Birth, First crawl, Spring dawn, Standing up*, First steps
+}
+
+
+def _build_bt1_keyframes(task_id: str) -> KeyframeStoryboardState:
+    frames = []
+    for idx, (orig_i, t) in enumerate(zip(_BT1_PICKS[task_id], _BT1_TIMES), start=1):
+        _, name, prompt = storage.LIFE_KF_DATA[orig_i]
+        orig_id = f"kf{orig_i + 1:02d}"
+        frames.append(
+            KeyframeItem(
+                id=f"kf{idx:02d}",
+                src=f"/demo-assets/kf/{orig_id}.jpg",
+                thumb=f"/demo-assets/thumb/{orig_id}.jpg",
+                t=t, t0=t, name=name, prompt=prompt, keep=True,
+            )
+        )
+    return KeyframeStoryboardState(
+        width=960, height=540, fps=20, dur=7.0,
+        chapters=[
+            ChapterItem(**{"from": 0.0, "to": 3.5, "name": "Before", "color": "#5A6DB5"}),
+            ChapterItem(**{"from": 3.5, "to": 7.0, "name": "After", "color": "#E07A4A"}),
+        ],
+        frames=frames,
+    )
+
+
 def create_study_project(trial_id: str, preset: StudyTaskPreset, participant_id: str, condition: str) -> ProjectDocument:
     now = time.time()
     pid = f"study_{trial_id}"
@@ -471,6 +580,9 @@ def create_study_project(trial_id: str, preset: StudyTaskPreset, participant_id:
     elif preset.id == "t2_solar_explainer":
         motion = _build_t2_scene()
         keyframes = storage._build_mini_keyframes()
+    elif preset.id in _BT1_PICKS:
+        motion = storage._build_bounce_motion(dur=5.0, width=960, height=540)
+        keyframes = _build_bt1_keyframes(preset.id)
     else:  # b1_keyframe_pilot
         motion = storage._build_bounce_motion(dur=5.0, width=960, height=540)
         keyframes = storage._build_mini_keyframes()
@@ -594,6 +706,48 @@ def evaluate_t1_fidelity(doc: ProjectDocument, preset: StudyTaskPreset) -> Study
         preset_match=preset_match,
         success=success,
     )
+
+
+def evaluate_kf_fidelity(doc: ProjectDocument, preset: StudyTaskPreset) -> StudyFidelityMetrics | None:
+    """Mode B RQ1 fidelity: subject position error in the final keyframe image (Gemini detection) + time-anchor error."""
+    tgt = preset.kf_target
+    if not tgt:
+        return None
+    frame = next((f for f in doc.keyframes.frames if f.id == tgt.frame_id), None)
+    if frame is None:
+        return StudyFidelityMetrics(timing_err_s=preset.duration, success=False, subject_found=False,
+                                    eval_error="target keyframe was deleted")
+    timing_err = abs(frame.t - tgt.t)
+    box = None
+    err = None
+    try:
+        box = vision.detect_subject(storage.resolve_media_path(frame.src), tgt.subject)
+    except Exception as exc:  # keep the trial usable; the error is recorded for re-scoring
+        err = f"{type(exc).__name__}: {exc}"[:240]
+    pos_err = math.hypot(box["cx"] - tgt.cx, box["cy"] - tgt.cy) if box else None
+    success = (
+        pos_err is not None
+        and pos_err <= tgt.success_pos_threshold
+        and timing_err <= tgt.success_timing_threshold
+    )
+    return StudyFidelityMetrics(
+        pos_err_pct=round(pos_err, 2) if pos_err is not None else None,
+        subject_found=None if err else box is not None,
+        subject_box=box,
+        frame_t=round(frame.t, 3),
+        frame_version=frame.version,
+        eval_error=err,
+        timing_err_s=round(timing_err, 3),
+        success=success,
+    )
+
+
+def evaluate_fidelity(doc: ProjectDocument, preset: StudyTaskPreset) -> StudyFidelityMetrics | None:
+    if preset.kf_target:
+        return evaluate_kf_fidelity(doc, preset)
+    if preset.target:
+        return evaluate_t1_fidelity(doc, preset)
+    return None
 
 
 # ---------- Persistent Study Store ----------
@@ -732,10 +886,10 @@ def finish_trial(trial_id: str, req: FinishStudyTrialRequest) -> StudyTrial:
         trial.survey = req.survey
 
     preset = STUDY_TASKS.get(trial.task_id)
-    if preset and preset.target:
+    if preset and (preset.target or preset.kf_target):
         try:
             doc = storage.load_project(trial.project_id)
-            trial.fidelity = evaluate_t1_fidelity(doc, preset)
+            trial.fidelity = evaluate_fidelity(doc, preset)
         except FileNotFoundError:
             pass
 
@@ -788,6 +942,11 @@ def export_trials_csv() -> str:
         "t1_timing_err_s",
         "t1_preset_match",
         "t1_success",
+        "bt1_pos_err_pct",
+        "bt1_subject_found",
+        "bt1_frame_t",
+        "bt1_frame_version",
+        "bt1_eval_error",
         "tlx_mean",
         "tlx_mental",
         "tlx_physical",
@@ -842,6 +1001,11 @@ def export_trials_csv() -> str:
                 "t1_timing_err_s": fid.timing_err_s if fid else "",
                 "t1_preset_match": fid.preset_match if fid else "",
                 "t1_success": fid.success if fid else "",
+                "bt1_pos_err_pct": fid.pos_err_pct if fid else "",
+                "bt1_subject_found": fid.subject_found if fid else "",
+                "bt1_frame_t": fid.frame_t if fid else "",
+                "bt1_frame_version": fid.frame_version if fid else "",
+                "bt1_eval_error": fid.eval_error if fid else "",
                 "tlx_mean": sv.tlx_mean() if sv else "",
                 "tlx_mental": sv.tlx_mental if sv else "",
                 "tlx_physical": sv.tlx_physical if sv else "",

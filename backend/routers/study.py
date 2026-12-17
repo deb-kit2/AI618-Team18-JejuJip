@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse, PlainTextResponse
 
@@ -48,13 +50,14 @@ async def check_fidelity(trial_id: str) -> dict:
     if t is None:
         raise HTTPException(status_code=404, detail="Study trial not found")
     preset = study.STUDY_TASKS.get(t.task_id)
-    if not preset or not preset.target:
+    if not preset or not (preset.target or preset.kf_target):
         return {"fidelity": None}
     try:
         doc = storage.load_project(t.project_id)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Study project not found")
-    fid = study.evaluate_t1_fidelity(doc, preset)
+    # Mode B scoring calls Gemini, so keep it off the event loop
+    fid = await asyncio.to_thread(study.evaluate_fidelity, doc, preset)
     return {"fidelity": fid.model_dump(mode="json") if fid else None}
 
 
@@ -69,7 +72,7 @@ async def log_event(trial_id: str, req: study.LogStudyEventRequest) -> study.Stu
 @router.post("/trials/{trial_id}/finish", response_model=study.StudyTrial)
 async def finish_trial(trial_id: str, req: study.FinishStudyTrialRequest) -> study.StudyTrial:
     try:
-        return study.finish_trial(trial_id, req)
+        return await asyncio.to_thread(study.finish_trial, trial_id, req)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
 

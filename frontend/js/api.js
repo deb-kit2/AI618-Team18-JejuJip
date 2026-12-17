@@ -40,6 +40,8 @@ export const api = {
     req(`/api/projects/${pid}/keyframes/${fid}/update`, { method: 'POST', body: JSON.stringify(payload) }),
   rebuildCrossfade: (pid) =>
     req(`/api/projects/${pid}/keyframes/crossfade`, { method: 'POST' }),
+  runKeyframeAgent: (pid, payload) =>
+    req(`/api/projects/${pid}/keyframes/agent`, { method: 'POST', body: JSON.stringify(payload) }),
   generateStoryboard: (pid, payload) =>
     req(`/api/projects/${pid}/keyframes/generate`, { method: 'POST', body: JSON.stringify(payload) }),
   uploadKeyframe: (pid, file, t, name, prompt) => {

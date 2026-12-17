@@ -487,6 +487,23 @@ textarea{width:100%;resize:none;border:1px solid var(--line);border-radius:5px;p
 .app[data-condition="baseline"] .insp-body[data-for="motion"] .curve,
 .app[data-condition="baseline"] .insp-body[data-for="motion"] .preset-chips{opacity:.42;pointer-events:none}
 
+/* Mode B study target (BT1a/BT1b) */
+.kf-tgt-box{position:absolute;border:2.5px dashed #22C55E;border-radius:6px;background:rgba(34,197,94,.10);
+  box-shadow:0 0 0 1px rgba(6,40,20,.35)}
+.tgt-ghost-lbl.kf-tgt-time{left:50%;top:auto;bottom:10px;transform:translateX(-50%);background:rgba(6,40,20,.86);color:#86EFAC;
+  border:1px solid rgba(34,197,94,.55)}
+.tgt-ghost-lbl.kf-tgt-time.is-ok{background:rgba(34,197,94,.92);color:#042411}
+
+/* Mode B Baseline lock: only the Keyframe Agent bar may change the storyboard */
+.app[data-condition="baseline"] #bOverlay,
+.app[data-condition="baseline"] #bOverlay *{pointer-events:none!important}
+.app[data-condition="baseline"] #bTip{display:none!important}
+.app[data-condition="baseline"] #addBtw,
+.app[data-condition="baseline"] #sbAddBtwBtn,
+.app[data-study="active"] #sbOpenGen,
+.app[data-study="active"] #sbUploadKfBtn{display:none!important}
+.app[data-condition="baseline"] .insp-body[data-for="keyframes"] :is(.num-step,#bPrompt,#bKeep,#bUpdate,#bDelF){opacity:.42;pointer-events:none}
+
 /* Study Hub & Questionnaire Modal */
 .study-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
 .study-brief-card{padding:11px 13px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}

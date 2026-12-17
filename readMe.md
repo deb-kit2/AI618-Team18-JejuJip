@@ -32,7 +32,7 @@ You can hot-swap any slot at runtime between Cloud APIs (`gemini`, `gemini_image
 
 - **HCI User Study Mode** (`Study` button in the top bar — implements AI618 Slides 20–21)
   - **Counterbalanced Within-Subject A/B**: switch cleanly between **Baseline (Prompt-Only)** (direct canvas/inspector/timeline editing locked, same Motion Agent → same V2V) and **Ours (Direct Visual)** with matched starting clips and configurable **Max Render Budget**.
-  - **Matched Task Presets**: `T1a` (*Rising Sun Arc*, 5 s) & `T1b` (*Sky Lantern Drift*, 5 s) controlled editing twins with a live animated emerald **Target Path + Target Ghost** guide and automatic objective **Path RMSE (%)** + **Timing Error (s)** scoring; `T2` (*Solar Energy Explainer*, 6 s) open-ended creative brief; and `B1` (*Mode B Keyframe Storyboard Pilot*, 5 s).
+  - **Matched Task Presets**: `T1a` (*Rising Sun Arc*, 5 s) & `T1b` (*Sky Lantern Drift*, 5 s) controlled editing twins with a live animated emerald **Target Path + Target Ghost** guide and automatic objective **Path RMSE (%)** + **Timing Error (s)** scoring; `T2` (*Solar Energy Explainer*, 6 s) open-ended creative brief; `B1` (*Mode B Keyframe Storyboard Pilot*, 5 s); and the Mode B controlled twins `BT1a` (*Kite Day Reframe*, 7 s) & `BT1b` (*First Steps Reframe*, 7 s) with a green **target box + target time** guide, scored on the final keyframe image (**Position Error (%)** via Gemini subject detection) + **Timing Error (s)**.
   - **Telemetry, Questionnaire & CSV Export**: logs elapsed time, full renders, render latency confounds, direct edits, AI prompts, undos/redos, and preview replays; captures post-trial **NASA-TLX**, **CSI**, **Perceived Control/Ownership**, **10-item SUS**, and **Qualitative Debrief** notes; exports ready-to-analyze **Trials CSV** (`/api/study/export.csv`), **Events CSV** (`/api/study/events.csv`), and **JSON** (`/api/study/export.json`).
 
 ## Quick Start
@@ -84,6 +84,11 @@ Every participant completes **both** conditions on matched 5 s clips with the sa
 - **`Baseline` (Prompt-Only):** Direct canvas, Bezier curve, inspector, and timeline controls are locked. Participants revise the clip solely by typing prompts into the AI Motion Agent bar, replaying the preview, and clicking **Approve & Render**.
 - **`Ours` (Direct Visual + Agent):** All direct visual manipulation tools (Move, Shape, Draw path, Timing, presets, easing curve, timeline trim) are unlocked alongside the same AI Motion Agent and approval gate.
 
+**Mode B (keyframes → I2V), tasks `BT1a`/`BT1b`:**
+- **`Baseline` (Prompt-Only):** Select/Move/Edit-region tools, time-anchor dragging and numeric editing, scene-prompt updates, and inserting/deleting keyframes are locked. Participants change the storyboard only through the **Keyframe Agent** (agent bar → *Edit keyframes*), which turns a request such as *"move the boy in keyframe 4 to the right and show it at 5.2 s"* into time-anchor changes and image edits.
+- **`Ours` (Direct Visual + Agent):** Select the subject, drag it to the target, **Update selected frame**, and drag or type the time anchor; the same Keyframe Agent is also available.
+- Both tasks start from the same structure: 5 keyframes, the task keyframe (#4) has its subject ~30% away from the target box and appears at 3.8 s instead of 5.2 s. Success = subject centre within 8% of the target centre **and** time anchor within 0.25 s. *New storyboard* and *Upload keyframe* are hidden during trials in both conditions.
+
 ### 2. Counterbalancing Schedule (`AB` vs. `BA`)
 To prevent practice or fatigue effects from skewing results, alternate condition order 50/50 across 8–12 novice participants using two complexity-matched 5 s tasks (**`T1a`**: *Rising Sun Arc* and **`T1b`**: *Sky Lantern Drift*):
 
@@ -92,12 +97,14 @@ To prevent practice or fatigue effects from skewing results, alternate condition
 | **Odd** (`P01, P03, P05…`) | **`AB`** (`Baseline → Ours`) | `Baseline` + **`T1a`** | `Ours` + **`T1b`** | `Ours` + **`T2`** | `Ours` + **`B1`** (`Order = Pilot`) |
 | **Even** (`P02, P04, P06…`) | **`BA`** (`Ours → Baseline`) | `Ours` + **`T1a`** | `Baseline` + **`T1b`** | `Ours` + **`T2`** | `Ours` + **`B1`** (`Order = Pilot`) |
 
+For the Mode B experiment, run the same schedule with **`BT1a`/`BT1b`** in place of `T1a`/`T1b` (odd participants: `Baseline` + `BT1a`, then `Ours` + `BT1b`; even participants: `Ours` + `BT1a`, then `Baseline` + `BT1b`).
+
 *(Note: `Counterbalance Order` in the modal tags the trial as `AB`, `BA`, or `Pilot` in the CSV; select each trial's `Condition` and `Task` explicitly when launching it.)*
 
 ### 3. Step-by-Step Session Procedure (~15–20 min per participant)
 1. **Verify setup:** Start `./run.sh`, open `http://localhost:8000`, and check **`⚙`** to confirm the study providers are active (`gemini`, `gemini_image`, `fal_wan_v2v`, `fal_ltx25_i2v`). Jot down the participant's age, gender, and prior animation/AI experience.
 2. **Start a trial:** Click **`Study`** → enter `Participant ID` (e.g. `P01`), `Counterbalance Order` (`AB` or `BA`), `Condition`, `Task Preset`, and `Max Render Budget = 3` → click **Start Study Trial**.
-3. **Complete & render:** Let the participant review the brief (`Brief` button), edit the motion (matching the green **Target Path + Target Ghost** for `T1a`/`T1b`), preview freely, and click **Approve & Render** when ready.
+3. **Complete & render:** Let the participant review the brief (`Brief` button), edit the motion (matching the green **Target Path + Target Ghost** for `T1a`/`T1b`, or the green **target box + target time** on keyframe 4 for `BT1a`/`BT1b`), preview freely, and click **Approve & Render** when ready.
    - *Tip for `B1` (Mode B Pilot):* Encourage participants to use **Rebuild draft** (free timed crossfade) to inspect pacing before committing an LTX-2.5 I2V render.
 4. **Submit survey:** Click **Finish & Survey** in the study banner → have the participant complete NASA-TLX, CSI, Perceived Control/Ownership, 10-item SUS, and short debrief notes → click **Submit Trial & Save Data**.
 5. **Debrief interview (3–5 min):** After the participant's final trial, ask:
@@ -111,10 +118,10 @@ To prevent practice or fatigue effects from skewing results, alternate condition
 All trials and rendered clips are persisted under `data/study/trials.json` and `data/projects/study_tr_*/`. Open **`Study` → Sessions & Export** to download **Trials CSV** (`/api/study/export.csv`), **Events CSV** (`/api/study/events.csv`), or **JSON**, then run:
 
 ```bash
-/home/deb-kit2/Environments/HMRL/bin/python report/scripts/analyze_study.py --csv path/to/ivs_study_trials.csv
+python report/scripts/analyze_study.py --csv path/to/ivs_study_trials.csv
 ```
 
-This computes paired statistics ($M$, $SD$, $t$-test, $p$-value, Cohen's $d_z$) and regenerates `report/figs/fig4_study_results.pdf`.
+This computes paired statistics ($M$, $SD$, $t$-test, $p$-value, Cohen's $d_z$), regenerates `report/figs/fig4_study_results.pdf`, and prints a separate paired table for the Mode B tasks (`bt1_pos_err_pct`, timing error, success rate, …). Mode B position scoring runs when a trial is finished and needs `GEMINI_API_KEY`; if it fails, the reason is stored in `bt1_eval_error`.
 
 ## Testing
 
