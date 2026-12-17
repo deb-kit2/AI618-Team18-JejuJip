@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from backend import media, storage
+from backend import demo_script, media, storage
 from backend.providers.registry import registry
 from backend.schemas import (
     ChapterItem,
@@ -50,20 +50,27 @@ async def update_keyframe(project_id: str, frame_id: str, req: KeyframeUpdateReq
 
     t0 = time.perf_counter()
     provider = registry.get_keyframe_image(req.provider)
-    summary = await provider.update_keyframe(
-        frame=frame,
-        source_path=src_path,
-        output_path=out_img,
-        prev_path=prev_path,
-        next_path=next_path,
-        prompt=req.prompt if req.prompt is not None else frame.prompt,
-        keep_identity=req.keep,
-        region=req.region.model_dump() if req.region else (frame.region.model_dump() if frame.region else None),
-        region_edits=req.redits or frame.redits,
-        is_inbetween=frame.inserted,
-        width=doc.keyframes.width,
-        height=doc.keyframes.height,
-    )
+    script = demo_script.load(project_id)
+    if script:
+        summary = await demo_script.keyframe(
+            script, t=frame.t, inserted=frame.inserted, out_img=out_img,
+            width=doc.keyframes.width, height=doc.keyframes.height,
+        )
+    else:
+        summary = await provider.update_keyframe(
+            frame=frame,
+            source_path=src_path,
+            output_path=out_img,
+            prev_path=prev_path,
+            next_path=next_path,
+            prompt=req.prompt if req.prompt is not None else frame.prompt,
+            keep_identity=req.keep,
+            region=req.region.model_dump() if req.region else (frame.region.model_dump() if frame.region else None),
+            region_edits=req.redits or frame.redits,
+            is_inbetween=frame.inserted,
+            width=doc.keyframes.width,
+            height=doc.keyframes.height,
+        )
     media.make_thumbnail(out_img, out_thumb, max_w=320)
     latency_ms = int((time.perf_counter() - t0) * 1000)
 

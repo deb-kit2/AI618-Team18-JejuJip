@@ -15,3 +15,4 @@ data/projects/
 *.out
 data/projects/
 .venv/
+data/demo_assets/

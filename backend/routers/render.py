@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter, HTTPException
 
-from backend import media, storage
+from backend import demo_script, media, storage
 from backend.jobs import job_manager
 from backend.providers.registry import registry
 from backend.schemas import JobStatus, RenderRecord, RenderRequest, TelemetryEvent
@@ -103,24 +103,28 @@ async def start_render(project_id: str, req: RenderRequest) -> JobStatus:
     seed = req.seed if req.seed is not None else kf_state.seed
     quality = req.quality or kf_state.quality or "fast"
     render_id = f"i2v_{uuid.uuid4().hex[:8]}"
+    script = demo_script.load(project_id)
 
     async def _run_i2v(on_progress: Callable[[float, str, str], None]) -> dict[str, Any]:
         t0 = time.perf_counter()
         rdir = storage.project_dir(project_id) / "renders"
         out_mp4 = rdir / f"{render_id}.mp4"
-        meta = await provider.render_i2v(
-            frames=frame_pairs,
-            output_mp4_path=out_mp4,
-            dur=kf_state.dur,
-            fps=kf_state.fps,
-            width=kf_state.width,
-            height=kf_state.height,
-            seed=seed,
-            on_progress=on_progress,
-            quality=quality,
-        )
+        if script:
+            meta = await demo_script.render(script, frames=[f for f, _ in frame_pairs], out_mp4=out_mp4, on_progress=on_progress)
+        else:
+            meta = await provider.render_i2v(
+                frames=frame_pairs,
+                output_mp4_path=out_mp4,
+                dur=kf_state.dur,
+                fps=kf_state.fps,
+                width=kf_state.width,
+                height=kf_state.height,
+                seed=seed,
+                on_progress=on_progress,
+                quality=quality,
+            )
         gif_url = None
-        if req.export_gif:
+        if req.export_gif and not script:
             out_gif = rdir / f"{render_id}.gif"
             media.mp4_to_gif(out_mp4, out_gif)
             gif_url = f"/data/projects/{project_id}/renders/{out_gif.name}"

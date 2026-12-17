@@ -196,8 +196,10 @@ export async function startApprovedRender() {
         toast(`${mode === 'motion' ? 'V2V' : 'I2V'} render complete ${lat ? `(${lat})` : ''}`);
         notify('all');
         if (store.mode === mode && m.step === 'render') {
+          // A render may suggest where to start playback (e.g. the scripted demo); default is the beginning
+          const from = Number(st.result?.render?.settings?.play_from) || 0;
           setTimeout(() => {
-            seek(0);
+            seek(from);
             play();
           }, 120);
         }
