@@ -16,6 +16,7 @@ from backend.schemas import (
     KeyframeItem,
     KeyframeStoryboardState,
     KeyframeUpdateRequest,
+    KeyframeVersion,
     TelemetryEvent,
 )
 
@@ -65,6 +66,28 @@ async def update_keyframe(project_id: str, frame_id: str, req: KeyframeUpdateReq
     )
     media.make_thumbnail(out_img, out_thumb, max_w=320)
     latency_ms = int((time.perf_counter() - t0) * 1000)
+
+    # Keep every version viewable: seed the history with the pre-edit image on the first update
+    if not frame.history:
+        frame.history.append(
+            KeyframeVersion(
+                version=frame.version,
+                src=frame.src,
+                thumb=frame.thumb,
+                prompt=frame.prompt,
+                summary="Placeholder before generation" if frame.inserted else "Original",
+            )
+        )
+    frame.history.append(
+        KeyframeVersion(
+            version=new_ver,
+            src=f"/data/projects/{project_id}/keyframes/{out_img.name}",
+            thumb=f"/data/projects/{project_id}/keyframes/{out_thumb.name}",
+            prompt=req.prompt if req.prompt is not None else frame.prompt,
+            summary=summary,
+            ts=time.time(),
+        )
+    )
 
     frame.src = f"/data/projects/{project_id}/keyframes/{out_img.name}"
     frame.thumb = f"/data/projects/{project_id}/keyframes/{out_thumb.name}"

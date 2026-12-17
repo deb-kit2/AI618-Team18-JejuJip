@@ -22,6 +22,7 @@ from backend.providers.local_flux import _build_reposition_guide, _describe_regi
 from backend.schemas import KeyframeItem
 
 GEMINI_IMAGE_FALLBACKS = [
+    "gemini-nano-banana-3",
     "gemini-3.1-flash-lite-image",
     "gemini-3.1-flash-image",
     "gemini-nano-banana-2.1",
@@ -74,9 +75,9 @@ def _extract_image_from_response(resp: Any) -> Image.Image:
 class GeminiKeyframeImageProvider(KeyframeImageProvider):
     meta = ProviderMeta(
         id="gemini_image",
-        label="Nano Banana 2 Lite · Gemini Image (API)",
+        label="Nano Banana 3 · Gemini Image (API)",
         kind="api",
-        note=f"Model: {config.GEMINI_IMAGE_MODEL} (~$0.03/img, ~4s) · set GEMINI_API_KEY in .env. Cloud T2I, localized region edit, subject move & in-betweens.",
+        note=f"Model: {config.GEMINI_IMAGE_MODEL} · set GEMINI_API_KEY in .env. Cloud T2I, localized region edit, subject move & in-betweens.",
     )
 
     def __init__(self, model: str | None = None) -> None:

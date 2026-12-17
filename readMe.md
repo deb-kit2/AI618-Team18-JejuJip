@@ -11,7 +11,7 @@ All 4 studio slots automatically prefer cloud APIs when keys are present in `.en
 | Studio Slot | Cloud API Provider (when key set) | Local GPU Fallback | Device |
 |---|---|---|---|
 | **Mode A · Motion Agent (LLM)** | `gemini` (`gemini-3.5-flash-lite`) | `qwen_local` (`Qwen/Qwen2.5-Coder-7B-Instruct`) | `cuda:4` |
-| **Mode B · Keyframe Gen & Edit** | `gemini_image` (`gemini-3.1-flash-lite-image`) | `flux2_klein` (`black-forest-labs/FLUX.2-klein-4B`) | `cuda:5` |
+| **Mode B · Keyframe Gen & Edit** | `gemini_image` (`gemini-nano-banana-3`) | `flux2_klein` (`black-forest-labs/FLUX.2-klein-4B`) | `cuda:5` |
 | **Mode A · V2V Realism Renderer** | `fal_wan_v2v` (Wan 2.2 V2V) or `fal_kling_v2v` (Kling Pro V2V) | `wan_vace_v2v` (`Wan-AI/Wan2.1-VACE-1.3B-diffusers`) | `cuda:6` |
 | **Mode B · Multi-Keyframe I2V** | `fal_ltx25_i2v` (LTX-2.5 Fast / Pro w/ `end_image_url` stitching) | `wan_vace_i2v` (`Wan-AI/Wan2.1-VACE-1.3B-diffusers`) | `cuda:6` |
 
@@ -51,7 +51,7 @@ You can hot-swap any slot at runtime between Cloud APIs (`gemini`, `gemini_image
    ```bash
    ./run.sh
    ```
-   - `GEMINI_API_KEY` automatically activates **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`) for Mode A Motion Agent and **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`) for Mode B Keyframe Gen/Edit (local **FLUX.2-klein-4B** remains one-click selectable in `⚙`).
+   - `GEMINI_API_KEY` automatically activates **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`) for Mode A Motion Agent and **Nano Banana 3** (`gemini-nano-banana-3`) for Mode B Keyframe Gen/Edit (local **FLUX.2-klein-4B** remains one-click selectable in `⚙`).
    - `FAL_KEY` automatically activates **fal.ai Wan 2.2 V2V** (`fal_wan_v2v` at `480p`, honors Structure strength; switchable to **Kling Pro V2V** `fal_kling_v2v` in `⚙`) and **fal.ai LTX-2.5 Fast Multi-Keyframe I2V** (`fal_ltx25_i2v`, lowest LTX API resolution `720p`, stitched to `480p`).
    - **Cost safeguard**: `IVS_FAL_MAX_I2V_SEGMENTS=3` caps LTX-2.5 calls per render by evenly sampling hero anchors on large storyboards, and Wan 2.2 V2V runs at `480p` with frame count matched to clip duration.
 

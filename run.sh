@@ -46,7 +46,7 @@ else
   fi
 
   if [[ "$HAS_GEMINI" -eq 1 ]]; then
-    AGENT_SUMMARY="Mode A: Gemini 3.5 Flash-Lite | Mode B Keyframes: Nano Banana 2 Lite (gemini-3.1-flash-lite-image)"
+    AGENT_SUMMARY="Mode A: Gemini 3.5 Flash-Lite | Mode B Keyframes: Nano Banana 3 (gemini-nano-banana-3)"
   else
     AGENT_SUMMARY="Local GPU (cuda:4 Qwen2.5-Coder-7B, cuda:5 FLUX.2-klein-4B)"
   fi
