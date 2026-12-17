@@ -25,7 +25,7 @@ import {
 import { setRange } from './modeA/inspector.js';
 import { renderModeAFrame } from './modeA/engine.js';
 import { updateAOverlay } from './modeA/overlay.js';
-import { frameIndexAt, insertInBetween, selectFrame, setAnchor } from './modeB/inspector.js';
+import { insertInBetween, selectFrame, setAnchor } from './modeB/inspector.js';
 
 const HEAD_W = 152;
 const PAD = 14;
@@ -110,7 +110,7 @@ export function buildTimeline() {
     const th = Math.round((T * 9) / 16);
     const chs = bd.chapters || [];
 
-    h += `<div class="th">Chapters</div><div class="lane">${chs
+    h += `<div class="th">Chapters</div><div class="lane scrub">${chs
       .map(
         (c) =>
           `<span class="chapter" data-t="${c.from}" style="--c:${c.color};left:${t2x(c.from) + 1}px;width:${Math.max(8, t2x(c.to) - t2x(c.from) - 2)}px" title="${esc(c.name)} · ${c.from}–${c.to} s">${esc(c.name)}</span>`
@@ -118,7 +118,7 @@ export function buildTimeline() {
       .join('')}</div>`;
     rows.push(24);
 
-    h += `<div class="th">Time anchors</div><div class="lane"><span class="anchor-line"></span>${F.map(
+    h += `<div class="th">Time anchors</div><div class="lane scrub"><span class="anchor-line"></span>${F.map(
       (f, i) =>
         `<span class="adia${i === m.sel ? ' is-sel' : ''}${f.inserted ? ' is-new' : ''}${(f.notes || []).length ? ' is-dirty' : ''}" data-i="${i}" style="left:${t2x(f.t)}px" title="${i + 1} · ${esc(f.name)} · ${f.t.toFixed(3)} s"></span>`
     ).join('')}</div>`;
@@ -458,6 +458,8 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
   grid.addEventListener('pointerdown', (e) => {
     const t = e.target;
     if (t.closest('#ruler') || t.closest('.ph-badge')) return scrub(e);
+    // Mode B: clicking the chapter or anchor lanes seeks to the exact clicked time (anchors themselves stay draggable)
+    if (t.closest('.lane.scrub') && !t.classList.contains('adia')) return scrub(e);
     if (isBaseline()) {
       if (t.dataset.trim || t.classList.contains('dia') || t.classList.contains('adia') || t.closest('.bar')) {
         toast('Direct timeline editing is locked in Baseline condition — use the AI prompt bar.');
@@ -506,15 +508,6 @@ export function bindTimelineEvents({ onSeek, onPlay, onPause, onSelectLayer }) {
     const sf = t.closest('.sf');
     if (sf) {
       selectFrame(+sf.dataset.i, { onSeek });
-      return;
-    }
-    const ch = t.closest('.chapter');
-    if (ch) {
-      onPause();
-      onSeek(+ch.dataset.t + 0.001);
-      if (!isA() && store.ui.keyframes.step === 'edit') {
-        selectFrame(frameIndexAt(store.ui.keyframes.t), { seekTo: false });
-      }
       return;
     }
     const tr = t.closest('.th.trk,.trk-lane');
