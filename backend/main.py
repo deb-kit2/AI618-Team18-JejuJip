@@ -35,6 +35,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def no_stale_frontend(request, call_next):
+    """Make the browser revalidate the UI files so edits show up on a normal reload."""
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith(("/css/", "/js/")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 # API Routers
 app.include_router(projects.router)
 app.include_router(assets.router)
